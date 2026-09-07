@@ -502,13 +502,13 @@ export const coachingFaqs: readonly Faq[] = [
   },
   {
     q: "What are your coaching credentials?",
-    a: "I completed Coaching for Development at the UCT Graduate School of Business in 2024 and am finishing the Professional Coaching Programme there now – both through the Centre for Coaching. Alongside that, I've been coaching leaders through development and change as part of my programme work for several years.",
+    a: "I completed Coaching for Development at the UCT Graduate School of Business' Centre for Coaching in 2024 and am currently completing the Professional Coaching Programme there, working towards professional accreditation, expected November 2026. The Centre for Coaching's programmes are internationally recognised, drawing on the Integral Coaching methodology developed by New Ventures West, San Francisco, and aligned with the standards of the International Coaching Federation (ICF). Alongside my formal training, I bring several years of experience supporting individuals through change within leadership and executive education programmes, combining academic rigour with a practical understanding of the complex environments in which people work and grow.",
   },
   {
     // Lengths are hers: the 12-session container is named in her own client
     // explainer, the 5-session one in a quote she sent a coachee. Fees stay off
     // the site until she sets them.
     q: "How long is an engagement?",
-    a: "We work in containers rather than single sessions. Twelve sessions is the usual shape and five is possible for something more contained, either way running over months rather than weeks. Between sessions there are practices and self-observations to carry into ordinary life, which is where most of the change actually happens. We agree the shape up front, before either of us commits.",
+    a: "We work in coaching containers rather than one-off sessions. A typical engagement is around 12 sessions, although a shorter five-session journey can work well for a more focused question or specific transition. The work usually unfolds over several months, because meaningful change needs space to develop – between sessions there are practices and reflections to carry into everyday life, since the real work of coaching happens not only in the conversation, but in how new ways of seeing and acting begin to show up in the world. We'll agree the shape of the journey together upfront, making sure the approach fits what you're hoping to explore and create.",
   },
 ];

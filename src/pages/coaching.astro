@@ -24,24 +24,24 @@ const dimensions = [
 ];
 
 const forWhom = [
-  "Leaders stepping into a role bigger than the last one.",
-  "Executives carrying a decision they keep circling.",
-  "Managers who have had the feedback and can't yet act on it.",
-  "People navigating a transformation they didn't design.",
+  "Emerging and established leaders stepping into greater responsibility.",
+  "Professionals facing decisions that require more than strategic thinking alone.",
+  "Professionals who have the awareness – and the feedback – but are struggling to translate insight into action.",
+  "Individuals navigating change, complexity and trying to find a different way forward.",
 ];
 
 const formats = [
   {
     name: "One-to-one coaching",
-    body: "A container of a set length – usually 12 sessions, sometimes 5 – with practices and self-observations to carry between them. Long enough for something to change in your practice, not only in the room.",
-  },
-  {
-    name: "Team coaching",
-    body: "Working with a leadership team as a unit – surfacing what the group is avoiding, and building the habits that let it decide together.",
+    body: "A container of 12 sessions – sometimes 5 – with personalised practices and reflections to carry between sessions, helping translate insight into everyday life. Long enough for something to shift – not just in the conversation, but in how you show up in the world.",
   },
   {
     name: "Programme-embedded coaching",
-    body: "Coaching built into a wider development programme, so insight from the room gets converted into changed practice back at work.",
+    body: "Coaching that sits alongside a wider development journey. A space for participants to make sense of what they are learning, apply new ideas to real challenges, and turn moments of insight into changed practice back at work.",
+  },
+  {
+    name: "Action learning coaching",
+    body: "Supporting teams as they work on the challenges that matter most. A structured coaching space for groups tackling strategic projects, complex problems or “wicked” challenges. Teams reflect, experiment and learn together – turning real work into an opportunity to build both solutions and capability.",
   },
 ];
 
@@ -75,7 +75,7 @@ const credentials = development.filter((d) => d.name.includes("Coaching"));
   <section class="container-page section-tight">
     <div class="grid gap-12 md:grid-cols-12">
       <div class="md:col-span-5">
-        <SectionHeader eyebrow="What it's for" title="Most leaders don't need more information." />
+        <SectionHeader eyebrow="What it's for" title="Most people don't need more information." />
       </div>
       <div class="md:col-span-6 md:col-start-7 space-y-6 text-[var(--color-ink-soft)] measure reveal">
         <p>
@@ -85,12 +85,14 @@ const credentials = development.filter((d) => d.name.includes("Coaching"));
           accountability to actually do something differently on Monday.
         </p>
         <p>
-          I work as an <em class="not-italic font-medium text-[var(--color-ink)]">Integral</em>
-          coach, which is developmental rather than remedial. It draws on
-          organisational and systems thinking as much as on individual
-          development, because leaders don't operate in isolation from the systems
-          around them – and coaching that pretends otherwise produces insight that
-          evaporates on contact with the organisation.
+          I work as an <em class="not-italic font-medium text-[var(--color-ink)]">Integral Coach</em>,
+          which means my approach is developmental rather than remedial. It draws on
+          organisational and systems thinking as much as individual development, because
+          people never operate in isolation from the systems around them. Coaching that
+          focuses only on the individual can create powerful insights – but those insights
+          often evaporate when they meet the complexity of real life, work and
+          relationships. Sustainable change happens when new ways of seeing are matched by
+          new ways of being and acting.
         </p>
       </div>
     </div>
@@ -118,13 +120,12 @@ const credentials = development.filter((d) => d.name.includes("Coaching"));
           </dl>
           <div class="mt-8 space-y-6 text-[var(--color-ink-soft)]">
             <p class="text-[var(--color-ink)] font-medium">
-              They are not separate. A way of being produces the results you are
-              currently getting, in all four at once.
+              These dimensions are not separate.
             </p>
             <p>
               So the question isn't only what you want to change. It's what way of
-              seeing the world is producing this result, what the current pattern
-              is wise about as well as where it costs you, and what new capacities
+              seeing the world is producing this result, where the current pattern
+              is serving you as well as where it costs you, and what new capacities
               would need to be developed for the change to hold.
             </p>
             <p>
@@ -140,7 +141,7 @@ const credentials = development.filter((d) => d.name.includes("Coaching"));
 
   <!-- Who -->
   <section class="container-page section">
-    <SectionHeader eyebrow="Who I coach" title="Leaders at a turning point" />
+    <SectionHeader eyebrow="Who I coach" title="People navigating moments of change." />
     <ul class="mt-12 grid gap-px bg-[var(--color-rule)] border border-[var(--color-rule)] rounded-[var(--radius-lg)] overflow-hidden md:grid-cols-2">
       {forWhom.map((w) => (
         <li class="bg-[var(--color-paper)] p-8 text-[1.05rem] reveal">{w}</li>
@@ -151,7 +152,12 @@ const credentials = development.filter((d) => d.name.includes("Coaching"));
   <!-- Formats -->
   <section class="bg-[var(--color-cream)] paper-texture border-y border-[var(--color-rule)]">
     <div class="container-page section">
-      <SectionHeader eyebrow="Formats" title="Three shapes this takes." />
+      <SectionHeader eyebrow="Formats" title="Different ways we can work together." />
+      <p class="mt-6 text-[var(--color-ink-soft)] measure reveal">
+        Not every person or organisation needs the same kind of support. Coaching
+        can take different shapes depending on the challenge, the context and what
+        you are trying to create.
+      </p>
       <ul class="mt-14 grid gap-8 md:grid-cols-3">
         {formats.map((f) => (
           <li class="card card-cream paper-texture reveal">
@@ -161,8 +167,8 @@ const credentials = development.filter((d) => d.name.includes("Coaching"));
         ))}
       </ul>
       <p class="mt-10 text-[15px] text-[var(--color-muted)] reveal">
-        Fees are set per container –
-        <a href="/contact" class="link">get in touch</a> and we'll work out what fits.
+        Fees are set per coaching container –
+        <a href="/contact" class="link">get in touch</a> and we can explore what approach best fits your needs.
       </p>
     </div>
   </section>
