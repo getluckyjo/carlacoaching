@@ -5,6 +5,8 @@
  */
 import writeExcelFile from "write-excel-file/browser";
 import dataValidation from "@onparallel/write-excel-file-data-validation";
+import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
+import { download } from "~/lib/toolkit";
 
 // –– The site's palette and type, as far as Excel can follow it ––
 const C = {
@@ -72,6 +74,48 @@ class Sheet {
   set(r: number, row: Row) {
     this.rows[r - 1] = pad(row, this.width);
   }
+}
+
+/**
+ * Excel is stricter than LibreOffice or Google Sheets about the order of
+ * things inside a sheet, and offers to "repair" a file that's out of order.
+ * Put every sheet into the order Excel's own files use before downloading.
+ */
+function excelSafe(xml: string) {
+  const cf = xml.match(/<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g) ?? [];
+  const dv = xml.match(/<dataValidations\b[\s\S]*?<\/dataValidations>/g) ?? [];
+  let out = xml.replace(/<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g, "").replace(/<dataValidations\b[\s\S]*?<\/dataValidations>/g, "");
+  const block = cf.join("") + dv.join("");
+  if (block) {
+    const at = ["<hyperlinks", "<printOptions", "<pageMargins", "<pageSetup", "</worksheet>"].map((t) => out.indexOf(t)).find((i) => i >= 0)!;
+    out = out.slice(0, at) + block + out.slice(at);
+  }
+  // A frozen first column only, or frozen top rows only, as Excel writes them.
+  return out.replace(/<pane\b([^>]*)\/>/g, (_, attrs: string) => {
+    let a = attrs;
+    const x = Number(a.match(/xSplit="(\d+)"/)?.[1] ?? 0);
+    const y = Number(a.match(/ySplit="(\d+)"/)?.[1] ?? 0);
+    if (!x) a = a.replace(/\s*xSplit="\d+"/, "");
+    if (!y) a = a.replace(/\s*ySplit="\d+"/, "");
+    const pane = x && y ? "bottomRight" : x ? "topRight" : "bottomLeft";
+    a = a.replace(/activePane="\w+"/, `activePane="${pane}"`);
+    return `<pane${a}/><selection pane="${pane}"/>`;
+  });
+}
+
+async function save(book: { toBlob: () => Promise<Blob> }, filename: string) {
+  const files = unzipSync(new Uint8Array(await (await book.toBlob()).arrayBuffer()));
+  for (const name of Object.keys(files)) {
+    if (/^xl\/worksheets\/sheet\d+\.xml$/.test(name)) files[name] = strToU8(excelSafe(strFromU8(files[name])));
+  }
+  // Highlight styles carry only colour and weight, the way Excel writes them.
+  if (files["xl/styles.xml"]) {
+    files["xl/styles.xml"] = strToU8(
+      strFromU8(files["xl/styles.xml"]).replace(/<dxfs\b[\s\S]*?<\/dxfs>/, (m) => m.replace(/<family val="\d+"\/>|<scheme val="\w+"\/>/g, "")),
+    );
+  }
+  const zipped = zipSync(files, { level: 6 });
+  download(filename, zipped as unknown as string, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 }
 
 const stamp = () => new Date().toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" });
@@ -321,7 +365,7 @@ export async function cashflowWorkbook(cases: CashflowCase[], filename: string) 
     ],
   );
 
-  await writeExcelFile([start, overview, ...caseSheets], { fontFamily: SANS, fontSize: 10 }).toFile(filename);
+  await save(writeExcelFile([start, overview, ...caseSheets] as any, { fontFamily: SANS, fontSize: 10 } as any), filename);
 }
 
 // ––––––––––––––––––––––––– OKR tracker –––––––––––––––––––––––––
@@ -489,5 +533,5 @@ export async function okrWorkbook(d: OkrData, filename: string) {
     ],
   );
 
-  await writeExcelFile([start, krSheet, checkSheet] as any, { fontFamily: SANS, fontSize: 10, features: [dataValidation] } as any).toFile(filename);
+  await save(writeExcelFile([start, krSheet, checkSheet] as any, { fontFamily: SANS, fontSize: 10, features: [dataValidation] } as any), filename);
 }

@@ -73,7 +73,7 @@ export function welcome(savedAt: string) {
   status(`Welcome back. Your work from ${stamp(savedAt)} is filled in.`);
 }
 
-export function download(filename: string, body: string, type = "application/json") {
+export function download(filename: string, body: BlobPart, type = "application/json") {
   const url = URL.createObjectURL(new Blob([body], { type }));
   const a = Object.assign(document.createElement("a"), { href: url, download: filename });
   document.body.append(a);
