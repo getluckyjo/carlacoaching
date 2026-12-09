@@ -30,18 +30,22 @@ const forWhom = [
   "Individuals navigating change, complexity and trying to find a different way forward.",
 ];
 
-const formats = [
+// Dec 2026: one-to-one only. The programme-embedded and action-learning
+// formats were for organisations buying coaching inside a learning programme,
+// and came out with the rest of the learning-design work.
+const formats: { name: string; body: string; link?: { label: string; href: string } }[] = [
   {
-    name: "One-to-one coaching",
-    body: "A container of 12 sessions – sometimes 5 – with personalised practices and reflections to carry between sessions, helping translate insight into everyday life. Long enough for something to shift – not just in the conversation, but in how you show up in the world.",
+    name: "The full container",
+    body: "Around 12 sessions over several months, with personalised practices and reflections to carry between sessions. Long enough for something to shift – not just in the conversation, but in how you show up in the world.",
   },
   {
-    name: "Programme-embedded coaching",
-    body: "Coaching that sits alongside a wider development journey. A space for participants to make sense of what they are learning, apply new ideas to real challenges, and turn moments of insight into changed practice back at work.",
+    name: "A focused container",
+    body: "Five sessions, for a more focused question or a specific transition. Same approach, tighter scope.",
   },
   {
-    name: "Action learning coaching",
-    body: "Supporting teams as they work on the challenges that matter most. A structured coaching space for groups tackling strategic projects, complex problems or “wicked” challenges. Teams reflect, experiment and learn together – turning real work into an opportunity to build both solutions and capability.",
+    name: "Not sure yet?",
+    body: "Start with a Modern Muse reading. It's the same practice at its most personal scale, and a good way to find out what question you're actually carrying.",
+    link: { label: "About readings", href: "/modern-muse" },
   },
 ];
 
@@ -49,7 +53,7 @@ const credentials = development.filter((d) => d.name.includes("Coaching"));
 ---
 <BaseLayout
   title="Coaching"
-  description="Integral coaching for leaders with Carla le Roux. Human beings are not problems to be solved – developmental coaching that builds new capacities, not just action plans. Cape Town and remote."
+  description="Integral Coaching with Carla le Roux in Cape Town and online. Human beings are not problems to be solved – developmental coaching that builds new capacities, not just action plans."
   jsonLd={[
     coachingFaqSchema,
     breadcrumbSchema([
@@ -152,17 +156,17 @@ const credentials = development.filter((d) => d.name.includes("Coaching"));
   <!-- Formats -->
   <section class="bg-[var(--color-cream)] paper-texture border-y border-[var(--color-rule)]">
     <div class="container-page section">
-      <SectionHeader eyebrow="Formats" title="Different ways we can work together." />
+      <SectionHeader eyebrow="Formats" title="Ways we can work together." />
       <p class="mt-6 text-[var(--color-ink-soft)] measure reveal">
-        Not every person or organisation needs the same kind of support. Coaching
-        can take different shapes depending on the challenge, the context and what
-        you are trying to create.
+        Coaching happens one to one, in person in Cape Town or online. We agree
+        the shape of the container together upfront.
       </p>
       <ul class="mt-14 grid gap-8 md:grid-cols-3">
         {formats.map((f) => (
           <li class="card card-cream paper-texture reveal">
             <h3>{f.name}</h3>
             <p class="mt-3 text-[15px] text-[var(--color-ink-soft)]">{f.body}</p>
+            {f.link && <a href={f.link.href} class="link mt-4 inline-block text-[15px] font-semibold">{f.link.label}</a>}
           </li>
         ))}
       </ul>

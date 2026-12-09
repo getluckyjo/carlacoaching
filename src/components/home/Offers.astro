@@ -1,0 +1,26 @@
+---
+import SectionHeader from "~/components/ui/SectionHeader.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { offers } from "~/data/site";
+---
+<section class="container-page section">
+  <SectionHeader
+    eyebrow="Four ways in"
+    title="One practice, four doors."
+    lead="Pick the one that fits where you are. They all lead to the same place: a clearer view of the question you're actually asking."
+  />
+
+  <ul class="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+    {offers.map((o) => (
+      <li class="card flex flex-col reveal">
+        <span class={`icon-chip icon-chip-${o.chip}`}><Icon name={o.icon} size={22} /></span>
+        <p class="eyebrow mt-5">{o.eyebrow}</p>
+        <h3 class="mt-3">{o.name}</h3>
+        <p class="mt-3 text-[15px] text-[var(--color-ink-soft)] grow">{o.summary}</p>
+        <div class="mt-6">
+          <a href={o.cta.href} class="link text-[15px] font-semibold">{o.cta.label}</a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
