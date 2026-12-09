@@ -194,7 +194,7 @@ export const coachingFaqs: readonly Faq[] = [
   },
   {
     q: "What are your coaching credentials?",
-    a: "I completed Coaching for Development at the UCT Graduate School of Business' Centre for Coaching in 2024 and am currently completing the Professional Coaching Programme there, working towards professional accreditation, expected November 2026. The Centre for Coaching's programmes are internationally recognised, drawing on the Integral Coaching methodology developed by New Ventures West, San Francisco, and aligned with the standards of the International Coaching Federation (ICF). Alongside my formal training, I bring several years of experience supporting individuals through change within leadership and executive education programmes, combining academic rigour with a practical understanding of the complex environments in which people work and grow.",
+    a: "I completed Coaching for Development at the UCT Graduate School of Business' Centre for Coaching in 2024 and am currently completing the Professional Coaching Programme there, working towards professional accreditation. The Centre for Coaching's programmes are internationally recognised, drawing on the Integral Coaching methodology developed by New Ventures West, San Francisco, and aligned with the standards of the International Coaching Federation (ICF). Alongside my formal training, I bring several years of experience supporting individuals through change within leadership and executive education programmes, combining academic rigour with a practical understanding of the complex environments in which people work and grow.",
   },
   {
     // Lengths are hers: the 12-session container is named in her own client

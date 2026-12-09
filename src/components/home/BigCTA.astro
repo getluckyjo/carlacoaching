@@ -3,11 +3,15 @@ interface Props {
   eyebrow?: string;
   title?: string;
   body?: string;
+  primary?: { href: string; label: string };
+  secondary?: { href: string; label: string };
 }
 const {
   eyebrow = "Let's talk",
   title = "Bring the situation.",
   body = "It doesn't need to be tidy, and you don't need to know yet whether it's a coaching question or a tarot one. Working that out is part of the conversation.",
+  primary = { href: "/contact", label: "Get in touch" },
+  secondary = { href: "/workshops-events", label: "See what's on" },
 } = Astro.props;
 ---
 <section class="bg-[var(--color-cream)] paper-texture border-t border-[var(--color-rule)]">
@@ -21,8 +25,8 @@ const {
       <div class="lg:col-span-5">
         <p class="lead reveal">{body}</p>
         <div class="mt-8 flex flex-wrap gap-3 reveal">
-          <a href="/contact" class="btn btn-primary">Get in touch</a>
-          <a href="/workshops-events" class="btn btn-ghost">See what's on</a>
+          <a href={primary.href} class="btn btn-primary">{primary.label}</a>
+          <a href={secondary.href} class="btn btn-ghost">{secondary.label}</a>
         </div>
       </div>
     </div>

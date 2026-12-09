@@ -3,6 +3,7 @@ import BaseLayout from "~/components/layout/BaseLayout.astro";
 import SectionHeader from "~/components/ui/SectionHeader.astro";
 import Icon from "~/components/ui/Icon.astro";
 import BigCTA from "~/components/home/BigCTA.astro";
+import WhatsOn from "~/components/ui/WhatsOn.astro";
 import { site } from "~/data/site";
 import { breadcrumbSchema } from "~/lib/seo";
 
@@ -166,10 +167,13 @@ const steps = [
     </div>
   </section>
 
+  <WhatsOn title="Read in company." />
+
   <BigCTA
     eyebrow="Sittings"
     title="Book a reading."
     body="Readings happen in person in Cape Town and remotely. Formats, length and fees are being finalised – get in touch and I'll send you the current options."
+    primary={{ href: "/contact?about=tarot", label: "Book a reading" }}
   />
 </BaseLayout>
 
