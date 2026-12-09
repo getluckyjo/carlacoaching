@@ -1,4 +1,4 @@
-import { site, offers, coachingFaqs, education } from "~/data/site";
+import { site, offers, coachingFaqs, education, type SiteEvent } from "~/data/site";
 
 /**
  * Title helpers.
@@ -137,5 +137,41 @@ export function articleSchema(post: {
     publisher: { "@id": `${site.domain}/#practice` },
     mainEntityOfPage: `${site.domain}/journal/${post.slug}`,
     inLanguage: "en-ZA",
+  };
+}
+
+export function eventSchema(e: SiteEvent) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "@id": `${site.domain}/workshops-events#${e.slug}`,
+    name: e.name,
+    description: e.summary,
+    startDate: e.start,
+    endDate: e.end,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    ...(e.age === "18+" ? { typicalAgeRange: "18-" } : {}),
+    location: {
+      "@type": "Place",
+      name: e.venue,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: e.address.street,
+        addressLocality: "Cape Town",
+        postalCode: e.address.postalCode,
+        addressRegion: "Western Cape",
+        addressCountry: "ZA",
+      },
+    },
+    offers: {
+      "@type": "Offer",
+      url: e.ticketUrl,
+      price: e.priceAmount,
+      priceCurrency: "ZAR",
+      availability: "https://schema.org/InStock",
+    },
+    organizer: { "@type": "Organization", name: "Modern Muse Tarot", url: site.social.instagram },
+    performer: { "@id": `${site.domain}/#carla` },
   };
 }

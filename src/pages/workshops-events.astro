@@ -3,8 +3,9 @@ import BaseLayout from "~/components/layout/BaseLayout.astro";
 import SectionHeader from "~/components/ui/SectionHeader.astro";
 import Icon from "~/components/ui/Icon.astro";
 import BigCTA from "~/components/home/BigCTA.astro";
-import { site } from "~/data/site";
-import { breadcrumbSchema } from "~/lib/seo";
+import WhatsOn from "~/components/ui/WhatsOn.astro";
+import { site, upcomingEvents } from "~/data/site";
+import { breadcrumbSchema, eventSchema } from "~/lib/seo";
 
 /*
  * Workshops & events, Dec 2026. Replaces /workshops, which sold commissioned
@@ -12,7 +13,7 @@ import { breadcrumbSchema } from "~/lib/seo";
  *
  * Phase 1 of the repositioning: what Carla does in company – Cursed Thursdays,
  * readings at events, and open workshops – with no invented dates or prices.
- * Phase 2 adds a dated `events` list in src/data/site.ts that drives a
+ * Dated events live in `events` in src/data/site.ts and drive the
  * "What's on" block here and on the homepage, with Event JSON-LD.
  *
  * Cursed Thursdays copy follows her press release
@@ -33,6 +34,7 @@ const hosting = [
       { name: "Home", url: site.domain },
       { name: "Workshops & events", url: `${site.domain}/workshops-events` },
     ]),
+    ...upcomingEvents().map(eventSchema),
   ]}
 >
   <section class="container-page pt-16 pb-8 md:pt-24">
@@ -45,6 +47,8 @@ const hosting = [
       Thursday, at a wedding, or around a table with a few people and a deck.
     </p>
   </section>
+
+  <WhatsOn title="The next night out." />
 
   <!-- Cursed Thursdays -->
   <section class="container-page section-tight">
@@ -67,7 +71,7 @@ const hosting = [
             slightly, and reconnect with themselves and each other.
           </p>
           <p>
-            Dates are announced on Instagram first.
+            Usually the last Thursday of the month. New dates go up on Instagram first.
           </p>
           <div class="pt-2 flex flex-wrap gap-3">
             <a href={site.social.instagram} class="btn btn-primary" rel="noopener" target="_blank">See the next date</a>

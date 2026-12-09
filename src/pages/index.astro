@@ -7,7 +7,9 @@ import Audiences from "~/components/home/Audiences.astro";
 import AboutPreview from "~/components/home/AboutPreview.astro";
 import JournalPreview from "~/components/home/JournalPreview.astro";
 import BigCTA from "~/components/home/BigCTA.astro";
-import { websiteSchema, personSchema, organisationSchema, serviceSchemas } from "~/lib/seo";
+import WhatsOn from "~/components/ui/WhatsOn.astro";
+import { upcomingEvents } from "~/data/site";
+import { websiteSchema, personSchema, organisationSchema, serviceSchemas, eventSchema } from "~/lib/seo";
 
 /*
  * Dec 2026: repositioned around coaching and tarot. The consulting homepage
@@ -23,11 +25,12 @@ import { websiteSchema, personSchema, organisationSchema, serviceSchemas } from 
 <BaseLayout
   title="Carla le Roux | Integral Coaching &amp; Tarot, Cape Town"
   rawTitle
-  jsonLd={[websiteSchema, personSchema, organisationSchema, ...serviceSchemas]}
+  jsonLd={[websiteSchema, personSchema, organisationSchema, ...serviceSchemas, ...upcomingEvents().map(eventSchema)]}
 >
   <Hero />
   <Manifesto />
   <Offers />
+  <WhatsOn lead="Tarot in company: a gin bar, a Thursday, a deck on the table." />
   <Audiences />
   <AboutPreview />
   <JournalPreview />
