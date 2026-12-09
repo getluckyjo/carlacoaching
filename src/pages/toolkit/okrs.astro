@@ -17,6 +17,7 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
   description="Objectives, key results and a weekly check-in."
   current="okr"
   sendSubject="OKR tracker"
+  exports={["excel", "pdf"]}
 >
   <Fragment slot="intro">
     <h1 class="display-xl max-w-[18ch]">Say what matters. <span class="display-serif display-gold">Then measure it.</span></h1>
@@ -103,6 +104,7 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
 
   <script>
     import { KEYS, uid, esc, num, load, save, welcome, wireBar, wireSend, status } from "~/lib/toolkit";
+    import { downloadPdf, slug, today as todayIso } from "~/lib/toolkit-pdf";
 
     type Status = "" | "on" | "risk" | "off";
     type KR = { id: string; text: string; unit: string; start: string; target: string; current: string; due: string; status: Status };
@@ -310,10 +312,12 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
       const latest = state.checkins[0];
       const fmt = (d: string) => (d ? new Date(d).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : "");
       $("[data-print]").innerHTML = `
+        <div class="pr-head">
         <p class="eyebrow">OKR tracker · Carla le Roux · Coaching</p>
         <h2 class="pr-title">${esc(state.project || "The project")}</h2>
         <p class="pr-meta">${fmt(state.start)} – ${fmt(state.end)} · ${Math.round(overall())}% overall${t ? ` · ${t.daysLeft} days left` : ""}</p>
         ${state.purpose.trim() ? `<p class="pr-purpose">${para(state.purpose)}</p>` : ""}
+        </div>
         ${state.objectives
           .filter((o) => o.title.trim() || o.krs.some((k) => k.text.trim()))
           .map(
@@ -414,9 +418,102 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
       updateBars();
     });
 
+    // –– Excel download. Progress is a live formula, so updating "Now" each week moves it. ––
+    async function downloadExcel() {
+      const { default: writeExcelFile } = await import("write-excel-file/browser");
+      const INK = "#1A1A1A", CREAM = "#EFE8DA", GOLD = "#8A6A2B", MUTED = "#6B6B6B";
+      const head = (v: string) => ({ value: v, fontWeight: "bold", backgroundColor: CREAM, bottomBorderStyle: "thin", bottomBorderColor: INK });
+      const n = (v: string) => (v.trim() === "" ? null : { value: num(v), type: Number });
+      const d = (v: string) => (v && !Number.isNaN(new Date(v).getTime()) ? { value: new Date(v), type: Date, format: "d mmm yyyy" } : null);
+      const pctF = (f: string, extra: object = {}) => ({ value: f, type: "Formula", format: "0%", ...extra });
+      const note = (v: string) => [null, { value: v, fontStyle: "italic", textColor: MUTED, wrap: true }];
+
+      const rows: any[] = [
+        [{ value: state.project || "The project", fontWeight: "bold", fontSize: 14 }],
+        [{ value: `OKR tracker · Carla le Roux · Coaching · ${state.start || "?"} to ${state.end || "?"}`, textColor: MUTED }],
+        state.purpose.trim() ? [{ value: state.purpose.trim(), fontStyle: "italic", wrap: true, columnSpan: 9 }, ...Array(8).fill(null)] : [],
+        [{ value: "Update the Now column each week. Progress, objective and overall percentages work themselves out. Status: On track, At risk or Off track.", textColor: MUTED, columnSpan: 9 }, ...Array(8).fill(null)],
+        [],
+        null, // overall, filled in below
+        [],
+        ["#", "Objective / key result", "Unit", "Start", "Target", "Now", "By", "Progress", "Status"].map(head),
+      ];
+      const overallRow = 6; // 1-based row of the overall line
+      const objCells: string[] = [];
+
+      state.objectives
+        .filter((o) => o.title.trim() || o.krs.some((k) => k.text.trim()))
+        .forEach((o, i) => {
+          const objRow = rows.length + 1;
+          rows.push(null); // objective line, filled once its key results are placed
+          if (o.why.trim() || o.owner.trim()) rows.push(note([o.why.trim(), o.owner.trim() && `Owner: ${o.owner.trim()}`].filter(Boolean).join(" · ")));
+          const krRows: number[] = [];
+          o.krs
+            .filter((k) => k.text.trim() || k.target.trim())
+            .forEach((k) => {
+              const r = rows.length + 1;
+              krRows.push(r);
+              rows.push([
+                null,
+                { value: k.text || "Key result", indent: 1 },
+                { value: k.unit },
+                n(k.start),
+                n(k.target),
+                n(k.current),
+                d(k.due),
+                pctF(`IF(OR(E${r}="",F${r}=""),0,IF(E${r}=D${r},IF(F${r}>=E${r},1,0),MAX(0,MIN(1,(F${r}-D${r})/(E${r}-D${r})))))`),
+                { value: STATUS[k.status] },
+              ]);
+            });
+          if (o.actions.trim()) rows.push(note(`Doing: ${o.actions.trim()}`));
+          const avg = krRows.length ? `AVERAGE(${krRows.map((r) => `H${r}`).join(",")})` : "0";
+          rows[objRow - 1] = [
+            { value: String(i + 1).padStart(2, "0"), fontWeight: "bold", textColor: GOLD },
+            { value: o.title || "Untitled objective", fontWeight: "bold" },
+            null, null, null, null, null,
+            pctF(avg, { fontWeight: "bold" }),
+            null,
+          ];
+          objCells.push(`H${objRow}`);
+        });
+
+      rows[overallRow - 1] = [
+        null,
+        { value: "Overall progress", fontWeight: "bold" },
+        null, null, null, null, null,
+        pctF(objCells.length ? `AVERAGE(${objCells.join(",")})` : "0", { fontWeight: "bold", fontSize: 13 }),
+        null,
+      ];
+
+      const checkins = [
+        ["Week of", "Confidence (out of 10)", "Progress then", "What moved", "What's stuck", "Next week"].map(head),
+        ...state.checkins.map((c) => [
+          d(c.date),
+          { value: c.confidence, type: Number },
+          { value: (c.progress || 0) / 100, type: Number, format: "0%" },
+          { value: c.moved, wrap: true },
+          { value: c.stuck, wrap: true },
+          { value: c.next, wrap: true },
+        ]),
+      ];
+
+      await writeExcelFile([
+        { sheet: "Key results", data: rows.map((r) => r ?? []), columns: [{ width: 5 }, { width: 48 }, { width: 10 }, { width: 10 }, { width: 10 }, { width: 10 }, { width: 13 }, { width: 11 }, { width: 12 }], stickyRowsCount: 8 },
+        { sheet: "Check-ins", data: checkins, columns: [{ width: 13 }, { width: 12 }, { width: 12 }, { width: 40 }, { width: 40 }, { width: 40 }], stickyRowsCount: 1 },
+      ]).toFile(`okr-tracker-${slug(state.project, "project")}-${todayIso()}.xlsx`);
+    }
+
     wireBar({
       key: KEYS.okr,
       filename: "okr-tracker",
+      exports: {
+        excel: downloadExcel,
+        pdf: () => {
+          renderPrint();
+          const blocks = [...$("[data-print]").children] as HTMLElement[];
+          return downloadPdf(`okr-tracker-${slug(state.project, "project")}-${todayIso()}.pdf`, [blocks]);
+        },
+      },
       get: () => state,
       set: (d) => {
         if (d?.objectives) state = d;

@@ -5,7 +5,7 @@ import "~/styles/toolkit.css";
 
 /*
  * The frame every toolkit page sits in: unlisted (noindex, out of the sitemap),
- * the three-tool tab strip, the save/download/print bar, and the "Send to
+ * the three-tool tab strip, the download/backup bar, and the "Send to
  * Carla" form at the foot. The tool itself goes in the slot.
  *
  * These pages are templates, not client files. Nothing client-specific is
@@ -19,11 +19,13 @@ interface Props {
   description: string;
   /** Which tab is current. */
   current: "plan" | "cashflow" | "okr" | "hub";
-  /** Prefix for the downloaded file name. */
+  /** Subject line of the "Send to Carla" email. */
   sendSubject?: string;
+  /** Download buttons, first one the main one: Excel for the numbers you keep updating, PDF for a page to share. */
+  exports?: ("excel" | "pdf")[];
 }
 
-const { title, eyebrow, description, current, sendSubject } = Astro.props;
+const { title, eyebrow, description, current, sendSubject, exports = [] } = Astro.props;
 
 const tools = [
   { key: "plan", href: "/toolkit/plan", n: "01", label: "One-page plan" },
@@ -56,10 +58,14 @@ const formAction = `https://formsubmit.co/${site.email}`;
         <div class="container-page tk-bar-inner">
           <p class="tk-status" role="status" data-tk-status>Saves in this browser as you type.</p>
           <div class="tk-bar-actions">
-            <button type="button" class="tk-btn" data-tk-download>Download a copy</button>
-            <button type="button" class="tk-btn" data-tk-load>Load a copy</button>
+            {exports.map((x, i) => (
+              <button type="button" class={i === 0 ? "tk-btn tk-btn-ink" : "tk-btn"} data-tk-export={x}>
+                {x === "excel" ? "Download Excel" : "Download PDF"}
+              </button>
+            ))}
+            <button type="button" class="tk-btn" data-tk-download title="Saves everything to a file you can open on another device">Back up to a file</button>
+            <button type="button" class="tk-btn" data-tk-load>Open a backup</button>
             <input type="file" accept="application/json,.json" hidden data-tk-file />
-            <button type="button" class="tk-btn" data-tk-print>Print or save as PDF</button>
             <button type="button" class="tk-btn tk-btn-quiet" data-tk-reset>Start over</button>
           </div>
         </div>

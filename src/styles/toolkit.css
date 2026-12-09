@@ -28,6 +28,8 @@
   border-block: 1px solid var(--color-rule);
 }
 @media (min-width: 1024px) { .tk-bar { top: 79px; } }
+/* On a phone the buttons wrap to three rows: too tall to pin over the work, so it scrolls with the page. */
+@media (max-width: 639px) { .tk-bar { position: static; } }
 .tk-bar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-block: 10px; }
 .tk-status { font-size: 13px; color: var(--color-muted); }
 .tk-bar-actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -131,6 +133,9 @@
 
 /* –– Print –– */
 .tk-printonly { display: none; }
+/* Off-screen stage the PDF download draws from (see lib/toolkit-pdf.ts). */
+.tk-pdf { position: fixed; left: -10000px; top: 0; width: 718px; background: var(--color-paper); color: var(--color-ink); }
+.tk-pdf .tk-printonly { display: block; }
 @media print {
   @page { margin: 12mm; }
   html, body { background: #fff !important; font-size: 11px; }
