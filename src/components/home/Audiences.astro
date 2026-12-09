@@ -5,6 +5,7 @@ import { audiences } from "~/data/site";
 ---
 <section class="container-page section">
   <SectionHeader
+    numeral="III"
     eyebrow="Who comes to me"
     title="Who is this for?"
     lead="People at a turning point, the curious, and the people who throw the party."
@@ -13,9 +14,9 @@ import { audiences } from "~/data/site";
   <ul class="mt-16 grid gap-6 lg:grid-cols-3">
     {audiences.map((a) => (
       <li class="card card-cream paper-texture flex flex-col reveal">
-        <span class="icon-chip icon-chip-pink"><Icon name={a.icon} size={24} /></span>
+        <span class="icon-chip icon-chip-pink" aria-hidden="true"><Icon name={a.icon} size={24} /></span>
         <p class="eyebrow mt-5">{a.heading}</p>
-        <p class="mt-5 text-[clamp(1.35rem,1.8vw,1.7rem)] font-bold leading-[1.15] tracking-[-0.02em]">
+        <p class="mt-5 font-[family-name:var(--font-display)] text-[clamp(1.5rem,2vw,1.9rem)] leading-[1.1] tracking-[-0.02em]">
           {a.punch.map((line) => <span class="block">{line}</span>)}
         </p>
         <p class="mt-5 text-[15px] text-[var(--color-ink-soft)] grow">{a.body}</p>

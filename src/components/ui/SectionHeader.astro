@@ -5,18 +5,23 @@ interface Props {
   lead?: string;
   /** The female-founders device: wide tracking + trailing full stop. */
   spaced?: boolean;
+  /** Roman numeral shown beside the title, like the number on a card: "I", "II"… */
+  numeral?: string;
   class?: string;
 }
-const { eyebrow, title, lead, spaced = true, class: className = "" } = Astro.props;
+const { eyebrow, title, lead, spaced = true, numeral, class: className = "" } = Astro.props;
 // The tracked-out form changes how a screen reader pronounces the string,
 // so the accessible name always carries the plain text.
 const display = spaced ? (/[.?!]$/.test(title) ? title : title + ".") : title;
 ---
-<header class:list={["reveal", className]}>
-  {eyebrow && <p class="eyebrow mb-5">{eyebrow}</p>}
-  {spaced
-    ? <h2 class="heading-spaced max-w-[26ch]" aria-label={display}><span aria-hidden="true">{display}</span></h2>
-    : <h2 class="display-l max-w-[20ch]">{display}</h2>}
-  {lead && <p class="lead mt-6">{lead}</p>}
-  <slot />
+<header class:list={["reveal", numeral && "md:grid md:grid-cols-[7rem_1fr] md:gap-x-6", className]}>
+  {numeral && <span class="numeral block mb-4 md:mb-0 md:row-span-3 md:pt-9" aria-hidden="true">{numeral}.</span>}
+  <div>
+    {eyebrow && <p class="eyebrow mb-5">{eyebrow}</p>}
+    {spaced
+      ? <h2 class="heading-spaced max-w-[24ch]" aria-label={display}><span aria-hidden="true">{display}</span></h2>
+      : <h2 class="display-l max-w-[20ch]">{display}</h2>}
+    {lead && <p class="lead mt-6">{lead}</p>}
+    <slot />
+  </div>
 </header>
