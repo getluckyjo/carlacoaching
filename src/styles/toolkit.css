@@ -10,8 +10,8 @@
 .tk-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .tk-tabs a {
   display: inline-flex; align-items: baseline; gap: 8px;
-  padding: 10px 18px; border-radius: 999px;
-  border: 1.5px solid var(--color-rule-strong);
+  padding: 10px 18px; border-radius: 0;
+  border: 1px solid var(--color-ink);
   font-size: 14px; font-weight: 600; color: var(--color-ink-soft);
   transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
@@ -32,8 +32,8 @@
 .tk-status { font-size: 13px; color: var(--color-muted); }
 .tk-bar-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .tk-btn {
-  padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
-  border: 1.5px solid var(--color-rule-strong); background: var(--color-paper); color: var(--color-ink);
+  padding: 7px 14px; border-radius: 0; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--color-ink); background: var(--color-paper); color: var(--color-ink);
   cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 .tk-btn:hover { border-color: var(--color-ink); }
@@ -57,7 +57,7 @@
 .tk input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 .tk select, .tk textarea {
   margin-top: 6px; width: 100%; padding: 10px 12px;
-  border: 1.5px solid var(--color-rule-strong); border-radius: var(--radius-sm);
+  border: 1px solid var(--color-rule-strong); border-radius: 0;
   background: var(--color-paper); color: var(--color-ink);
   font: 400 15px/1.5 var(--font-sans);
 }
@@ -70,7 +70,7 @@
 
 .tk-add {
   display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px;
-  border-radius: 999px; border: 1.5px dashed var(--color-rule-strong);
+  border-radius: 0; border: 1px dashed var(--color-ink);
   font-size: 14px; font-weight: 600; color: var(--color-ink-soft); background: transparent; cursor: pointer;
 }
 .tk-add:hover { border-color: var(--color-ink); border-style: solid; color: var(--color-ink); }
@@ -83,8 +83,8 @@
 /* –– Scenario / use-case switcher –– */
 .tk-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .tk-chip {
-  padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer;
-  border: 1.5px solid var(--color-rule-strong); background: var(--color-paper); color: var(--color-ink-soft);
+  padding: 8px 16px; border-radius: 0; font-size: 14px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--color-ink); background: var(--color-paper); color: var(--color-ink-soft);
 }
 .tk-chip[aria-pressed="true"] { background: var(--color-gold-soft); border-color: var(--color-gold); color: var(--color-ink); }
 

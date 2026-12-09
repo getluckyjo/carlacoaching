@@ -5,11 +5,11 @@ import Photo from "~/components/ui/Photo.astro";
   <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
     <div class="lg:col-span-7">
       <p class="eyebrow reveal">
-        Integral Coaching · Modern Muse tarot · Workshops &amp; events
+        Integral Coaching · Modern Muse tarot
       </p>
       <h1 class="display-xl mt-6 reveal">
-        Coaching and tarot for the question underneath the
-        <span class="display-gold">question</span>.
+        Coaching and tarot for the question
+        <span class="display-gold">underneath</span> the question.
       </h1>
       <p class="lead mt-7 reveal">
         I'm Carla – an Integral Coach and the tarot reader behind Modern Muse, in
@@ -24,15 +24,22 @@ import Photo from "~/components/ui/Photo.astro";
     </div>
 
     <div class="lg:col-span-5 reveal">
-      <Photo
-        name="carla-portrait"
-        alt="Carla le Roux, Integral Coach and tarot reader, Cape Town"
-        ratio={[3, 4]}
-        sizes="(min-width: 1024px) 40vw, 100vw"
-        loading="eager"
-        fetchpriority="high"
-        class="block overflow-hidden rounded-[var(--radius-xl)]"
-      />
+      <figure class="card !p-[10px] !bg-[var(--color-paper)]">
+        <Photo
+          name="carla-portrait"
+          alt="Carla le Roux, Integral Coach and tarot reader, Cape Town"
+          ratio={[3, 4]}
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="block overflow-hidden"
+        />
+        <figcaption class="flex items-baseline justify-between px-2 pt-3 pb-1">
+          <span class="eyebrow !text-[var(--color-ink)]" aria-hidden="true">✦</span>
+          <span class="font-[family-name:var(--font-display)] text-[1.5rem] leading-none">The Muse</span>
+          <span class="eyebrow !text-[var(--color-ink)]" aria-hidden="true">✦</span>
+        </figcaption>
+      </figure>
     </div>
   </div>
 </section>

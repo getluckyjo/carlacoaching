@@ -10,9 +10,10 @@ interface Props {
   eyebrow?: string;
   title?: string;
   lead?: string;
+  numeral?: string;
   class?: string;
 }
-const { eyebrow = "What's on", title = "Come and sit at the table.", lead, class: cls = "" } = Astro.props;
+const { eyebrow = "What's on", title = "Come and sit at the table.", lead, numeral, class: cls = "" } = Astro.props;
 const list = upcomingEvents();
 
 const tz = "Africa/Johannesburg";
@@ -23,12 +24,12 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString("en-ZA", { timeZo
 ---
 {list.length > 0 && (
   <section class={`container-page section-tight ${cls}`} id="whats-on">
-    <SectionHeader eyebrow={eyebrow} title={title} lead={lead} />
+    <SectionHeader numeral={numeral} eyebrow={eyebrow} title={title} lead={lead} />
     <ul class="mt-10 grid gap-6">
       {list.map((e) => (
         <li class="card reveal grid gap-6 md:grid-cols-[auto_1fr_auto] md:items-center" id={e.slug}>
           <time datetime={e.start} class="flex md:flex-col items-baseline md:items-center gap-2 md:gap-0 md:w-24 md:border-r md:border-[var(--color-rule)] md:pr-6">
-            <span class="display-l display-gold leading-none">{day(e.start)}</span>
+            <span class="display-xl display-gold leading-none">{day(e.start)}</span>
             <span class="eyebrow">{month(e.start)}</span>
           </time>
           <div>
