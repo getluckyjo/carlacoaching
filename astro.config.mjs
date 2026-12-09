@@ -19,8 +19,10 @@ export default defineConfig({
       priority: 0.7,
       lastmod: new Date(),
       // Workshops, Modern Muse and Journal are unlisted until they go live.
+      // The client toolkit is unlisted for good: it's sent, not found.
       filter: (page) =>
         !page.includes("/thanks") &&
+        !page.includes("/toolkit") &&
         !page.includes("/404") &&
         !page.includes("/workshops") &&
         !page.includes("/modern-muse") &&

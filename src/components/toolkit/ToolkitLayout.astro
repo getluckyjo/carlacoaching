@@ -1,0 +1,97 @@
+---
+import BaseLayout from "~/components/layout/BaseLayout.astro";
+import { site } from "~/data/site";
+import "~/styles/toolkit.css";
+
+/*
+ * The frame every toolkit page sits in: unlisted (noindex, out of the sitemap),
+ * the three-tool tab strip, the save/download/print bar, and the "Send to
+ * Carla" form at the foot. The tool itself goes in the slot.
+ *
+ * These pages are templates, not client files. Nothing client-specific is
+ * written into the repo; each client's answers live in their own browser
+ * until they download them or send them.
+ */
+
+interface Props {
+  title: string;
+  eyebrow: string;
+  description: string;
+  /** Which tab is current. */
+  current: "plan" | "cashflow" | "okr" | "hub";
+  /** Prefix for the downloaded file name. */
+  sendSubject?: string;
+}
+
+const { title, eyebrow, description, current, sendSubject } = Astro.props;
+
+const tools = [
+  { key: "plan", href: "/toolkit/plan", n: "01", label: "One-page plan" },
+  { key: "cashflow", href: "/toolkit/cashflow", n: "02", label: "12-month cashflow" },
+  { key: "okr", href: "/toolkit/okrs", n: "03", label: "OKR tracker" },
+] as const;
+
+const formAction = `https://formsubmit.co/${site.email}`;
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <div class="tk">
+    <section class="container-page pt-14 md:pt-20 pb-6 tk-noprint">
+      <p class="eyebrow mb-6"><a href="/toolkit" class="hover:text-[var(--color-pink-deep)]">Toolkit</a> · {eyebrow}</p>
+      <slot name="intro" />
+
+      {current !== "hub" && (
+        <nav aria-label="Toolkit" class="tk-tabs mt-10">
+          {tools.map((t) => (
+            <a href={t.href} aria-current={t.key === current ? "page" : undefined}>
+              <span class="tk-tab-n">{t.n}</span> {t.label}
+            </a>
+          ))}
+        </nav>
+      )}
+    </section>
+
+    {current !== "hub" && (
+      <div class="tk-bar tk-noprint" data-tk-bar>
+        <div class="container-page tk-bar-inner">
+          <p class="tk-status" role="status" data-tk-status>Saves in this browser as you type.</p>
+          <div class="tk-bar-actions">
+            <button type="button" class="tk-btn" data-tk-download>Download a copy</button>
+            <button type="button" class="tk-btn" data-tk-load>Load a copy</button>
+            <input type="file" accept="application/json,.json" hidden data-tk-file />
+            <button type="button" class="tk-btn" data-tk-print>Print or save as PDF</button>
+            <button type="button" class="tk-btn tk-btn-quiet" data-tk-reset>Start over</button>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <slot />
+
+    {sendSubject && (
+      <section class="container-page pb-24 tk-noprint">
+        <form class="card card-cream tk-send" method="post" action={formAction} data-tk-send>
+          <div>
+            <h2 class="heading-spaced">Send it to Carla.</h2>
+            <p class="mt-3 text-[15px] text-[var(--color-ink-soft)] max-w-[60ch]">
+              It goes to Carla and nowhere else, as it stands right now. Your work stays here afterwards, so send again whenever there's more. Rough is fine – that's what the session is for.
+            </p>
+          </div>
+          <div class="tk-send-row">
+            <label class="tk-send-name">Your name
+              <input class="field" name="name" type="text" autocomplete="name" required />
+            </label>
+            <button type="submit" class="btn btn-primary">Send to Carla</button>
+          </div>
+          <textarea name="summary" hidden></textarea>
+          <textarea name="data" hidden></textarea>
+          <input type="hidden" name="_subject" value={`Toolkit – ${sendSubject}`} />
+          <input type="hidden" name="_template" value="box" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="_next" value={`${site.domain}/thanks`} />
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+        </form>
+      </section>
+    )}
+  </div>
+</BaseLayout>

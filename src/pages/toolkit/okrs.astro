@@ -1,0 +1,477 @@
+---
+import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
+
+/*
+ * Toolkit 03 – the OKR tracker.
+ *
+ * Objectives (what you want, in words) with 2–4 key results each (how you'll
+ * know, in numbers). Progress is worked out from start / target / current, the
+ * client sets the status, and a weekly check-in log keeps the accountability
+ * between sessions. Prints as a one-page snapshot for the coaching session.
+ */
+---
+
+<ToolkitLayout
+  title="OKR tracker"
+  eyebrow="03 · OKR tracker"
+  description="Objectives, key results and a weekly check-in."
+  current="okr"
+  sendSubject="OKR tracker"
+>
+  <Fragment slot="intro">
+    <h1 class="display-xl max-w-[18ch]">Say what matters. <span class="display-serif display-gold">Then measure it.</span></h1>
+    <p class="lead mt-8">
+      An objective is what you want, in words. A key result is how you'll know you got there, in numbers. Three objectives for the next 90 days is plenty – fewer is better.
+    </p>
+  </Fragment>
+
+  <section class="container-page pt-10 pb-16 tk-noprint">
+    <div class="grid gap-8 max-w-[1040px]" data-okr>
+
+      <details class="card card-cream tk-howto">
+        <summary class="tk-label cursor-pointer">How to write them – a 1-minute read</summary>
+        <div class="grid gap-4 mt-4 md:grid-cols-3 text-[14.5px] text-[var(--color-ink-soft)]">
+          <div><p class="font-bold text-[var(--color-ink)]">Objectives</p><p class="mt-1">Short, plain, a little ambitious. Something you'd be proud to say out loud in 90 days. No numbers here.</p></div>
+          <div><p class="font-bold text-[var(--color-ink)]">Key results</p><p class="mt-1">2 to 4 per objective. Each one a number that moves – from where it is today to where you want it. An outcome, not a task: “12 paying members”, not “launch the website”.</p></div>
+          <div><p class="font-bold text-[var(--color-ink)]">The check-in</p><p class="mt-1">Once a week, ten minutes. Update the numbers, say what moved and what's stuck, and commit to next week. Reaching 70% of an ambitious target is a good quarter.</p></div>
+        </div>
+      </details>
+
+      <div class="card grid gap-5 md:grid-cols-[2fr_1fr_1fr]">
+        <label>The project
+          <input data-p="project" type="text" placeholder="e.g. The space" />
+        </label>
+        <label>From
+          <input data-p="start" type="date" />
+        </label>
+        <label>To
+          <input data-p="end" type="date" />
+        </label>
+        <label class="md:col-span-3">Why this, why now
+          <small>One or two sentences. What changes for you if these 90 days go well?</small>
+          <textarea data-p="purpose" rows="2"></textarea>
+        </label>
+      </div>
+
+      <div class="card grid gap-4" data-summary></div>
+
+      <div class="grid gap-6" data-objectives></div>
+      <div><button type="button" class="tk-add" data-add-obj>+ Add an objective</button></div>
+
+      <!-- Check-ins -->
+      <div class="grid gap-5 pt-6">
+        <div class="tk-head">
+          <span class="tk-num">✓</span>
+          <div>
+            <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">Weekly check-in.</h2>
+            <p class="tk-guide">Update the current numbers above first, then write this. It's the record Carla reads before each session.</p>
+          </div>
+        </div>
+        <div class="card grid gap-5" data-checkin-form>
+          <div class="grid gap-5 md:grid-cols-[1fr_2fr]">
+            <label>Week of
+              <input data-c="date" type="date" />
+            </label>
+            <label>How confident are you about the quarter?
+              <small>1 = it's slipping away, 10 = we'll beat it.</small>
+              <input data-c="confidence" type="range" min="1" max="10" value="6" />
+              <span class="tk-tip" data-conf-out></span>
+            </label>
+          </div>
+          <div class="grid gap-5 md:grid-cols-3">
+            <label>What moved
+              <textarea data-c="moved" rows="3"></textarea>
+            </label>
+            <label>What's stuck
+              <small>And what would unstick it.</small>
+              <textarea data-c="stuck" rows="3"></textarea>
+            </label>
+            <label>Next week I will
+              <small>Two or three commitments.</small>
+              <textarea data-c="next" rows="3"></textarea>
+            </label>
+          </div>
+          <div><button type="button" class="btn btn-primary" data-add-checkin>Save this check-in</button></div>
+        </div>
+        <div class="grid gap-3" data-checkins></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Print snapshot -->
+  <section class="container-page tk-printonly" data-print></section>
+
+  <script>
+    import { KEYS, uid, esc, num, load, save, welcome, wireBar, wireSend, status } from "~/lib/toolkit";
+
+    type Status = "" | "on" | "risk" | "off";
+    type KR = { id: string; text: string; unit: string; start: string; target: string; current: string; due: string; status: Status };
+    type Obj = { id: string; title: string; why: string; owner: string; krs: KR[]; actions: string };
+    type Checkin = { id: string; date: string; confidence: number; moved: string; stuck: string; next: string; progress: number };
+    type State = { project: string; start: string; end: string; purpose: string; objectives: Obj[]; checkins: Checkin[] };
+
+    const today = () => new Date().toISOString().slice(0, 10);
+    const plusDays = (d: string, n: number) => {
+      const x = new Date(d);
+      x.setDate(x.getDate() + n);
+      return x.toISOString().slice(0, 10);
+    };
+
+    const OBJ_HINTS = [
+      ["e.g. Decide what the space becomes – on evidence, not hope", "e.g. Speak to 30 potential customers across 3 use cases"],
+      ["e.g. Open the doors without running out of cash", "e.g. Fit-out finished within R___ budget"],
+      ["e.g. Fill it with the right people", "e.g. Paying members or bookings per month"],
+    ];
+
+    const kr = (): KR => ({ id: uid(), text: "", unit: "", start: "0", target: "", current: "", due: "", status: "" });
+    const obj = (): Obj => ({ id: uid(), title: "", why: "", owner: "", krs: [kr(), kr(), kr()], actions: "" });
+    const fresh = (): State => ({ project: "", start: today(), end: plusDays(today(), 90), purpose: "", objectives: [obj(), obj(), obj()], checkins: [] });
+
+    let state: State = fresh();
+    const saved = load<State>(KEYS.okr);
+    if (saved?.data?.objectives) {
+      state = saved.data;
+      welcome(saved.savedAt);
+    }
+
+    const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+    const persist = () => save(KEYS.okr, state);
+
+    // –– Progress ––
+    const krProgress = (k: KR) => {
+      if (k.target.trim() === "" || k.current.trim() === "") return 0;
+      const s = num(k.start), t = num(k.target), c = num(k.current);
+      if (t === s) return c >= t ? 100 : 0;
+      return Math.max(0, Math.min(100, ((c - s) / (t - s)) * 100));
+    };
+    const objProgress = (o: Obj) => {
+      const ks = o.krs.filter((k) => k.text.trim() || k.target.trim());
+      return ks.length ? ks.reduce((a, k) => a + krProgress(k), 0) / ks.length : 0;
+    };
+    const overall = () => {
+      const os = state.objectives.filter((o) => o.title.trim() || o.krs.some((k) => k.text.trim()));
+      return os.length ? os.reduce((a, o) => a + objProgress(o), 0) / os.length : 0;
+    };
+    const STATUS: Record<Status, string> = { "": "Not set", on: "On track", risk: "At risk", off: "Off track" };
+    const statusCls = (s: Status) => (s ? `is-${s}` : "is-none");
+
+    const timeGone = () => {
+      const a = new Date(state.start).getTime(), b = new Date(state.end).getTime(), n = Date.now();
+      if (!(b > a)) return null;
+      return { pct: Math.max(0, Math.min(100, ((n - a) / (b - a)) * 100)), daysLeft: Math.max(0, Math.ceil((b - n) / 864e5)) };
+    };
+
+    // –– Render ––
+    function renderHeader() {
+      document.querySelectorAll<HTMLInputElement>("[data-p]").forEach((el) => (el.value = (state as any)[el.dataset.p!] ?? ""));
+    }
+
+    function renderSummary() {
+      const p = overall();
+      const t = timeGone();
+      const allKrs = state.objectives.flatMap((o) => o.krs).filter((k) => k.text.trim());
+      const count = (s: Status) => allKrs.filter((k) => k.status === s).length;
+      const latest = state.checkins[0];
+      $("[data-summary]").innerHTML = `
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="tk-label">Overall progress</p>
+            <p class="tk-tile-v mt-1">${Math.round(p)}%</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="tk-pill is-on">${count("on")} on track</span>
+            <span class="tk-pill is-risk">${count("risk")} at risk</span>
+            <span class="tk-pill is-off">${count("off")} off track</span>
+            ${count("") ? `<span class="tk-pill is-none">${count("")} not set</span>` : ""}
+          </div>
+        </div>
+        <div class="tk-bar-track" role="progressbar" aria-label="Overall progress" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><div class="tk-bar-fill ${t && p + 10 < t.pct ? "is-risk" : "is-on"}" style="width:${p}%"></div></div>
+        ${t ? `<p class="tk-tip">${Math.round(t.pct)}% of the time gone · ${t.daysLeft} days left${latest ? ` · last check-in ${new Date(latest.date).toLocaleDateString("en-ZA", { day: "numeric", month: "short" })}, confidence ${latest.confidence}/10` : " · no check-ins yet"}</p>` : ""}`;
+    }
+
+    function renderObjectives() {
+      $("[data-objectives]").innerHTML = state.objectives
+        .map((o, i) => {
+          const hint = OBJ_HINTS[i] ?? ["What do you want to be true in 90 days?", "A number that moves"];
+          return `<div class="card tk-obj" data-obj="${o.id}">
+            <div class="flex items-start gap-4">
+              <span class="tk-num">${String(i + 1).padStart(2, "0")}</span>
+              <div class="flex-1 grid gap-4">
+                <label>Objective
+                  <input data-o="title" type="text" value="${esc(o.title)}" placeholder="${esc(hint[0])}" />
+                </label>
+                <div class="grid gap-4 md:grid-cols-[2fr_1fr]">
+                  <label>Why it matters<input data-o="why" type="text" value="${esc(o.why)}" /></label>
+                  <label>Owner<input data-o="owner" type="text" value="${esc(o.owner)}" placeholder="Who's accountable" /></label>
+                </div>
+              </div>
+              <button type="button" class="tk-x" data-del-obj aria-label="Remove objective ${i + 1}">×</button>
+            </div>
+
+            <div class="mt-6 grid gap-3">
+              <div class="flex items-center justify-between gap-3">
+                <p class="tk-label">Key results</p>
+                <p class="tk-tip" data-obj-pct>${Math.round(objProgress(o))}% complete</p>
+              </div>
+              <div class="tk-bar-track"><div class="tk-bar-fill" data-obj-bar style="width:${objProgress(o)}%"></div></div>
+              <div class="tk-kr-head tk-noshow-sm"><span>Key result</span><span>Unit</span><span>Start</span><span>Target</span><span>Now</span><span>By</span><span>Status</span><span></span></div>
+              ${o.krs
+                .map(
+                  (k, j) => `<div class="tk-row tk-kr" data-kr="${k.id}">
+                    <label class="tk-kr-text"><span class="tk-sm-only">Key result ${j + 1}</span><input data-k="text" type="text" value="${esc(k.text)}" placeholder="${j === 0 ? esc(hint[1]) : "A number that moves"}" aria-label="Key result ${j + 1}" /></label>
+                    <label><span class="tk-sm-only">Unit</span><input data-k="unit" type="text" value="${esc(k.unit)}" placeholder="R, %, #" aria-label="Unit" /></label>
+                    <label><span class="tk-sm-only">Start</span><input data-k="start" type="text" inputmode="decimal" value="${esc(k.start)}" aria-label="Start value" /></label>
+                    <label><span class="tk-sm-only">Target</span><input data-k="target" type="text" inputmode="decimal" value="${esc(k.target)}" aria-label="Target" /></label>
+                    <label><span class="tk-sm-only">Now</span><input data-k="current" type="text" inputmode="decimal" value="${esc(k.current)}" aria-label="Current value" /></label>
+                    <label><span class="tk-sm-only">By</span><input data-k="due" type="date" value="${esc(k.due)}" aria-label="Due date" /></label>
+                    <label><span class="tk-sm-only">Status</span><select data-k="status" aria-label="Status" class="tk-status-select ${statusCls(k.status)}">
+                      ${(Object.keys(STATUS) as Status[]).map((s) => `<option value="${s}" ${k.status === s ? "selected" : ""}>${STATUS[s]}</option>`).join("")}
+                    </select></label>
+                    <button type="button" class="tk-x" data-del-kr aria-label="Remove key result ${j + 1}">×</button>
+                    <div class="tk-kr-bar"><div class="tk-bar-track"><div class="tk-bar-fill ${k.status ? `is-${k.status}` : ""}" data-kr-bar style="width:${krProgress(k)}%"></div></div></div>
+                  </div>`,
+                )
+                .join("")}
+              ${o.krs.length < 5 ? `<div><button type="button" class="tk-add" data-add-kr>+ Add a key result</button></div>` : ""}
+              <label class="mt-2">What I'll do to move these
+                <small>The projects and habits behind the numbers. Tasks live here, not in the key results.</small>
+                <textarea data-o="actions" rows="2">${esc(o.actions)}</textarea>
+              </label>
+            </div>
+          </div>`;
+        })
+        .join("");
+      ($("[data-add-obj]") as HTMLButtonElement).hidden = state.objectives.length >= 5;
+    }
+
+    function updateBars() {
+      state.objectives.forEach((o) => {
+        const card = document.querySelector(`[data-obj="${o.id}"]`);
+        if (!card) return;
+        const p = objProgress(o);
+        card.querySelector<HTMLElement>("[data-obj-pct]")!.textContent = `${Math.round(p)}% complete`;
+        card.querySelector<HTMLElement>("[data-obj-bar]")!.style.width = `${p}%`;
+        o.krs.forEach((k) => {
+          const row = card.querySelector(`[data-kr="${k.id}"]`);
+          if (!row) return;
+          const bar = row.querySelector<HTMLElement>("[data-kr-bar]")!;
+          bar.style.width = `${krProgress(k)}%`;
+          bar.className = `tk-bar-fill ${k.status ? `is-${k.status}` : ""}`;
+          const sel = row.querySelector<HTMLSelectElement>('[data-k="status"]')!;
+          sel.className = `tk-status-select ${statusCls(k.status)}`;
+        });
+      });
+      renderSummary();
+      renderPrint();
+    }
+
+    const para = (s: string) => esc(s).replace(/\n/g, "<br>");
+
+    function renderCheckins() {
+      $("[data-checkins]").innerHTML = state.checkins.length
+        ? state.checkins
+            .map(
+              (c) => `<article class="card tk-checkin" data-ci="${c.id}">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <p class="font-bold">Week of ${new Date(c.date).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}</p>
+                  <div class="flex items-center gap-3">
+                    <span class="tk-pill is-none">${Math.round(c.progress)}% overall</span>
+                    <span class="tk-pill ${c.confidence >= 7 ? "is-on" : c.confidence >= 4 ? "is-risk" : "is-off"}">Confidence ${c.confidence}/10</span>
+                    <button type="button" class="tk-x" data-del-ci aria-label="Delete this check-in">×</button>
+                  </div>
+                </div>
+                <div class="grid gap-4 md:grid-cols-3 mt-4 text-[14.5px] text-[var(--color-ink-soft)]">
+                  <div><p class="tk-label">Moved</p><p class="mt-1">${para(c.moved) || "–"}</p></div>
+                  <div><p class="tk-label">Stuck</p><p class="mt-1">${para(c.stuck) || "–"}</p></div>
+                  <div><p class="tk-label">Next week</p><p class="mt-1">${para(c.next) || "–"}</p></div>
+                </div>
+              </article>`,
+            )
+            .join("")
+        : `<p class="tk-tip">No check-ins yet. The first one is the hardest.</p>`;
+    }
+
+    function resetCheckinForm() {
+      $<HTMLInputElement>('[data-c="date"]').value = today();
+      $<HTMLInputElement>('[data-c="confidence"]').value = String(state.checkins[0]?.confidence ?? 6);
+      ["moved", "stuck", "next"].forEach((k) => ($<HTMLTextAreaElement>(`[data-c="${k}"]`).value = ""));
+      $("[data-conf-out]").textContent = `${$<HTMLInputElement>('[data-c="confidence"]').value} / 10`;
+    }
+
+    function renderPrint() {
+      const t = timeGone();
+      const latest = state.checkins[0];
+      const fmt = (d: string) => (d ? new Date(d).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : "");
+      $("[data-print]").innerHTML = `
+        <p class="eyebrow">OKR tracker · Carla le Roux · Coaching</p>
+        <h2 class="pr-title">${esc(state.project || "The project")}</h2>
+        <p class="pr-meta">${fmt(state.start)} – ${fmt(state.end)} · ${Math.round(overall())}% overall${t ? ` · ${t.daysLeft} days left` : ""}</p>
+        ${state.purpose.trim() ? `<p class="pr-purpose">${para(state.purpose)}</p>` : ""}
+        ${state.objectives
+          .filter((o) => o.title.trim() || o.krs.some((k) => k.text.trim()))
+          .map(
+            (o, i) => `<div class="pr-obj">
+              <p class="pr-obj-title"><span>${String(i + 1).padStart(2, "0")}</span> ${esc(o.title || "Untitled objective")} <em>${Math.round(objProgress(o))}%</em></p>
+              ${o.why.trim() || o.owner.trim() ? `<p class="pr-small">${esc(o.why)}${o.owner.trim() ? ` · Owner: ${esc(o.owner)}` : ""}</p>` : ""}
+              <table class="pr-krs"><tr><th>Key result</th><th>Start</th><th>Target</th><th>Now</th><th>By</th><th>Progress</th><th>Status</th></tr>
+              ${o.krs
+                .filter((k) => k.text.trim())
+                .map(
+                  (k) => `<tr><td>${esc(k.text)}</td><td>${esc(k.start)} ${esc(k.unit)}</td><td>${esc(k.target)} ${esc(k.unit)}</td><td>${esc(k.current)} ${esc(k.unit)}</td><td>${fmt(k.due)}</td>
+                    <td>${Math.round(krProgress(k))}%</td><td><span class="tk-pill ${statusCls(k.status)}">${STATUS[k.status]}</span></td></tr>`,
+                )
+                .join("")}</table>
+              ${o.actions.trim() ? `<p class="pr-small"><strong>Doing:</strong> ${para(o.actions)}</p>` : ""}
+            </div>`,
+          )
+          .join("")}
+        ${latest ? `<div class="pr-ci"><p class="pr-obj-title">Latest check-in · ${fmt(latest.date)} · confidence ${latest.confidence}/10</p>
+          <p class="pr-small"><strong>Moved:</strong> ${para(latest.moved) || "–"}</p>
+          <p class="pr-small"><strong>Stuck:</strong> ${para(latest.stuck) || "–"}</p>
+          <p class="pr-small"><strong>Next week:</strong> ${para(latest.next) || "–"}</p></div>` : ""}`;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderObjectives();
+      renderCheckins();
+      resetCheckinForm();
+      updateBars();
+    }
+
+    // –– Events ––
+    const root = $("[data-okr]");
+
+    root.addEventListener("input", (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.dataset.p) {
+        (state as any)[t.dataset.p] = t.value;
+      } else if (t.dataset.o || t.dataset.k) {
+        const o = state.objectives.find((x) => x.id === t.closest<HTMLElement>("[data-obj]")?.dataset.obj);
+        if (!o) return;
+        if (t.dataset.o) (o as any)[t.dataset.o] = t.value;
+        else {
+          const k = o.krs.find((x) => x.id === t.closest<HTMLElement>("[data-kr]")?.dataset.kr);
+          if (!k) return;
+          (k as any)[t.dataset.k!] = t.value;
+        }
+      } else if (t.dataset.c === "confidence") {
+        $("[data-conf-out]").textContent = `${t.value} / 10`;
+        return;
+      } else return;
+      persist();
+      updateBars();
+    });
+
+    root.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      const card = t.closest<HTMLElement>("[data-obj]");
+      const o = card ? state.objectives.find((x) => x.id === card.dataset.obj) : undefined;
+      if (t.closest("[data-add-obj]")) {
+        if (state.objectives.length >= 5) return;
+        state.objectives.push(obj());
+        renderObjectives();
+        document.querySelector<HTMLInputElement>(`[data-obj="${state.objectives.at(-1)!.id}"] input`)?.focus();
+      } else if (t.closest("[data-del-obj]") && o) {
+        if ((o.title.trim() || o.krs.some((k) => k.text.trim())) && !confirm(`Remove “${o.title || "this objective"}” and its key results?`)) return;
+        state.objectives = state.objectives.filter((x) => x !== o);
+        renderObjectives();
+      } else if (t.closest("[data-add-kr]") && o) {
+        o.krs.push(kr());
+        renderObjectives();
+        document.querySelector<HTMLInputElement>(`[data-kr="${o.krs.at(-1)!.id}"] input`)?.focus();
+      } else if (t.closest("[data-del-kr]") && o) {
+        const id = t.closest<HTMLElement>("[data-kr]")!.dataset.kr;
+        o.krs = o.krs.filter((k) => k.id !== id);
+        renderObjectives();
+      } else if (t.closest("[data-add-checkin]")) {
+        const v = (k: string) => $<HTMLInputElement>(`[data-c="${k}"]`).value;
+        if (!v("moved").trim() && !v("stuck").trim() && !v("next").trim()) {
+          status("Write at least one line before saving the check-in.");
+          return;
+        }
+        state.checkins.unshift({ id: uid(), date: v("date") || today(), confidence: Number(v("confidence")), moved: v("moved"), stuck: v("stuck"), next: v("next"), progress: overall() });
+        state.checkins.sort((a, b) => b.date.localeCompare(a.date));
+        renderCheckins();
+        resetCheckinForm();
+      } else if (t.closest("[data-del-ci]")) {
+        const id = t.closest<HTMLElement>("[data-ci]")!.dataset.ci;
+        if (!confirm("Delete this check-in?")) return;
+        state.checkins = state.checkins.filter((c) => c.id !== id);
+        renderCheckins();
+      } else return;
+      persist();
+      updateBars();
+    });
+
+    wireBar({
+      key: KEYS.okr,
+      filename: "okr-tracker",
+      get: () => state,
+      set: (d) => {
+        if (d?.objectives) state = d;
+        renderAll();
+      },
+      reset: () => {
+        state = fresh();
+        renderAll();
+      },
+    });
+
+    wireSend(
+      () =>
+        [
+          `${state.project} · ${state.start} to ${state.end} · ${Math.round(overall())}% overall`,
+          state.purpose,
+          ...state.objectives.map(
+            (o, i) =>
+              `\n${i + 1}. ${o.title} (${Math.round(objProgress(o))}%)\n` +
+              o.krs.filter((k) => k.text.trim()).map((k) => `   - ${k.text}: ${k.start} → ${k.current || "?"} / ${k.target} ${k.unit} · ${STATUS[k.status]}`).join("\n"),
+          ),
+          state.checkins[0] ? `\nLatest check-in ${state.checkins[0].date} (confidence ${state.checkins[0].confidence}/10)\nMoved: ${state.checkins[0].moved}\nStuck: ${state.checkins[0].stuck}\nNext: ${state.checkins[0].next}` : "",
+        ].join("\n"),
+      () => state,
+    );
+
+    renderAll();
+  </script>
+</ToolkitLayout>
+
+<style is:global>
+  .tk-obj { padding: 28px; }
+  .tk-kr-head, .tk-kr {
+    display: grid; gap: 8px; align-items: center;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 1.2fr) 34px;
+  }
+  .tk-kr-head { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
+  .tk-kr { padding-bottom: 10px; border-bottom: 1px solid var(--color-rule); }
+  .tk-kr input, .tk-kr select { margin-top: 0 !important; }
+  .tk-kr-bar { grid-column: 1 / -1; }
+  .tk-kr-bar .tk-bar-track { height: 5px; }
+  .tk-sm-only { display: none; }
+  .tk-status-select.is-on { background: var(--color-green-soft) !important; }
+  .tk-status-select.is-risk { background: var(--color-gold-soft) !important; }
+  .tk-status-select.is-off { background: var(--color-pink-soft) !important; }
+
+  @media (max-width: 860px) {
+    .tk-noshow-sm { display: none; }
+    .tk-kr { grid-template-columns: repeat(3, minmax(0, 1fr)) 34px; }
+    .tk-kr .tk-kr-text { grid-column: 1 / 4; }
+    .tk-sm-only { display: block; font-size: 11.5px; color: var(--color-muted); font-weight: 600; margin-bottom: 3px; }
+  }
+
+  .pr-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+  .pr-meta { font-size: 11px; color: var(--color-muted); margin-top: 2px; }
+  .pr-purpose { font-family: var(--font-serif); font-style: italic; font-size: 14px; margin-top: 8px; padding-bottom: 10px; border-bottom: 2px solid var(--color-gold-bright); }
+  .pr-obj { margin-top: 14px; break-inside: avoid; }
+  .pr-obj-title { font-size: 12.5px; font-weight: 700; }
+  .pr-obj-title span { font-family: var(--font-serif); font-weight: 400; color: var(--color-gold); font-size: 15px; }
+  .pr-obj-title em { font-style: normal; color: var(--color-muted); font-weight: 600; margin-left: 6px; }
+  .pr-small { font-size: 10px; color: var(--color-ink-soft); margin-top: 3px; }
+  .pr-krs { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 9.5px; font-variant-numeric: tabular-nums; }
+  .pr-krs th { text-align: left; font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); border-bottom: 1px solid var(--color-rule-strong); padding: 3px 4px; }
+  .pr-krs td { border-bottom: 1px solid var(--color-rule); padding: 4px; }
+  .pr-krs .tk-pill { font-size: 8.5px; padding: 1px 6px; }
+  @media print { @page { size: A4; } }
+  .pr-ci { margin-top: 14px; background: var(--color-cream); padding: 10px 12px; border-radius: 10px; break-inside: avoid; }
+</style>
