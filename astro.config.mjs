@@ -10,7 +10,13 @@ export default defineConfig({
   trailingSlash: "never",
   // The tarot section was /esoterica until Aug 2026; it is now named for the
   // practice she actually trades under. Keep the old path resolving.
-  redirects: { "/esoterica": "/modern-muse" },
+  // Dec 2026: the consulting and workshop-commissioning pages came out when
+  // the site moved to coaching and tarot only.
+  redirects: {
+    "/esoterica": "/modern-muse",
+    "/work": "/",
+    "/workshops": "/workshops-events",
+  },
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
   integrations: [
     mdx(),
@@ -18,22 +24,19 @@ export default defineConfig({
       changefreq: "monthly",
       priority: 0.7,
       lastmod: new Date(),
-      // Workshops, Modern Muse and Journal are unlisted until they go live.
+      // The journal is unlisted until there are new posts.
       // The client toolkit is unlisted for good: it's sent, not found.
       filter: (page) =>
         !page.includes("/thanks") &&
         !page.includes("/toolkit") &&
         !page.includes("/404") &&
-        !page.includes("/workshops") &&
-        !page.includes("/modern-muse") &&
         !page.includes("/journal"),
       serialize(item) {
         const url = item.url;
         if (/\.com\/$/.test(url)) return { ...item, priority: 1.0, changefreq: "monthly" };
-        if (/\/work$/.test(url)) return { ...item, priority: 0.95, changefreq: "monthly" };
         if (/\/coaching$/.test(url)) return { ...item, priority: 0.9, changefreq: "monthly" };
-        if (/\/workshops$/.test(url)) return { ...item, priority: 0.9, changefreq: "weekly" };
-        if (/\/modern-muse$/.test(url)) return { ...item, priority: 0.8, changefreq: "monthly" };
+        if (/\/modern-muse$/.test(url)) return { ...item, priority: 0.9, changefreq: "monthly" };
+        if (/\/workshops-events$/.test(url)) return { ...item, priority: 0.85, changefreq: "weekly" };
         if (/\/about$/.test(url)) return { ...item, priority: 0.85, changefreq: "monthly" };
         if (/\/journal$/.test(url)) return { ...item, priority: 0.8, changefreq: "weekly" };
         if (/\/journal\//.test(url)) return { ...item, priority: 0.7, changefreq: "yearly" };

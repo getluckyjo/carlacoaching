@@ -1,12 +1,13 @@
 ---
-import { site } from "~/data/site";
+import { site, whatsappHref } from "~/data/site";
 
 const columns = [
   {
     heading: "Practice",
     links: [
-      { href: "/work", label: "Work" },
       { href: "/coaching", label: "Coaching" },
+      { href: "/modern-muse", label: "Tarot" },
+      { href: "/workshops-events", label: "Workshops & events" },
     ],
   },
   {
@@ -26,6 +27,7 @@ const columns = [
 ];
 
 const year = new Date().getFullYear();
+const whatsapp = whatsappHref();
 ---
 
 <footer class="footer-blue border-t border-[var(--color-blue-deep)] bg-[var(--color-blue-deep)]">
@@ -34,8 +36,8 @@ const year = new Date().getFullYear();
       <div class="md:col-span-5">
         <p class="text-[1.5rem] font-bold leading-none tracking-[-0.03em]">{site.name}</p>
         <p class="mt-4 text-[15px] max-w-[36ch] text-[var(--color-ink-soft)]">
-          Leadership &amp; Capability Transformation<br />
-          Executive Education · Organisational Change · Coaching
+          Integral Coaching · Modern Muse tarot<br />
+          Workshops &amp; events
         </p>
         <p class="mt-5 text-[14px] text-[var(--color-muted)]">
           {site.location} · {site.reach}
@@ -61,6 +63,12 @@ const year = new Date().getFullYear();
         <p class="eyebrow mb-4">Get in touch</p>
         <ul class="space-y-2.5 text-[15px]">
           <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+          {whatsapp && (
+            <li><a class="link" href={whatsapp} rel="noopener" target="_blank">WhatsApp</a></li>
+          )}
+          <li>
+            <a class="link" href={site.social.instagram} rel="me noopener" target="_blank">Instagram</a>
+          </li>
           <li>
             <a class="link" href={site.social.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
           </li>

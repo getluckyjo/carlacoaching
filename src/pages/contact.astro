@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "~/components/layout/BaseLayout.astro";
-import { site } from "~/data/site";
+import { site, whatsappHref } from "~/data/site";
 import { breadcrumbSchema } from "~/lib/seo";
 
 /*
@@ -13,17 +13,20 @@ import { breadcrumbSchema } from "~/lib/seo";
  */
 const formAction = `https://formsubmit.co/${site.email}`;
 
+// Values double as ?about= keys from the rest of the site.
 const enquiryTypes = [
-  { value: "consulting", label: "Consulting – a programme or capability challenge" },
-  { value: "coaching", label: "Coaching" },
-  { value: "workshop", label: "A workshop or facilitation" },
-  { value: "speaking", label: "Speaking or teaching" },
+  { value: "coaching", label: "A coaching conversation" },
+  { value: "tarot", label: "A tarot reading" },
+  { value: "event", label: "Readings at my event" },
+  { value: "workshop", label: "A workshop or class" },
   { value: "other", label: "Something else" },
 ];
+
+const whatsapp = whatsappHref("Hi Carla, I found you through your website.");
 ---
 <BaseLayout
   title="Contact"
-  description="Get in touch with Carla le Roux. Bring the problem – you don't need the brief perfectly worked out. Cape Town, working globally."
+  description="Book a coaching conversation, a Modern Muse tarot reading or readings at your event with Carla le Roux. Cape Town and online."
   jsonLd={[
     breadcrumbSchema([
       { name: "Home", url: site.domain },
@@ -34,12 +37,12 @@ const enquiryTypes = [
   <section class="container-page pt-16 pb-10 md:pt-24">
     <p class="eyebrow eyebrow-ruled reveal">Contact</p>
     <h1 class="display-xl mt-8 max-w-[14ch] reveal">
-      Bring the <span class="display-italic display-gold">problem</span>.
+      Bring the <span class="display-italic display-gold">situation</span>.
     </h1>
     <p class="lead mt-8 reveal">
-      You don't need to have the brief perfectly worked out before you get in
-      touch. We can figure out what kind of intervention – if any – will actually
-      help.
+      A coaching conversation, a reading, or Modern Muse at your event. It doesn't
+      need to be tidy – working out what you're actually asking is part of the
+      work.
     </p>
   </section>
 
@@ -53,7 +56,7 @@ const enquiryTypes = [
         action={formAction}
       >
         <!-- formsubmit.co config -->
-        <input type="hidden" name="_subject" value="Website enquiry – carlaleroux.com" />
+        <input type="hidden" name="_subject" value="Website booking enquiry – carlaleroux.com" />
         <input type="hidden" name="_template" value="table" />
         <input type="hidden" name="_captcha" value="false" />
         <input type="hidden" name="_next" value={`${site.domain}/thanks`} />
@@ -72,12 +75,7 @@ const enquiryTypes = [
         </div>
 
         <label class="field-label">
-          Organisation <span class="font-normal text-[var(--color-muted)]">(optional)</span>
-          <input class="field" name="organisation" type="text" autocomplete="organization" />
-        </label>
-
-        <label class="field-label">
-          What's this about?
+          What are you booking?
           <select class="field" id="about" name="about" required>
             <option value="">Select…</option>
             {enquiryTypes.map((t) => <option value={t.value}>{t.label}</option>)}
@@ -85,23 +83,23 @@ const enquiryTypes = [
         </label>
 
         <label class="field-label">
-          What are you trying to achieve?
+          Tell me a little more
           <textarea
             class="field"
             name="message"
             rows="6"
             required
-            placeholder="The situation, roughly. It doesn't need to be tidy."
+            placeholder="The situation, roughly. For an event: the date, the place and how many guests."
           ></textarea>
         </label>
 
         <label class="field-label">
-          Two times that suit you <span class="font-normal text-[var(--color-muted)]">(optional)</span>
+          Two times or dates that suit you <span class="font-normal text-[var(--color-muted)]">(optional)</span>
           <input class="field" name="times" type="text" placeholder="e.g. Tue 14:00 SAST, or Thu morning" />
         </label>
 
         <div id="book" class="pt-2 scroll-mt-24">
-          <button type="submit" class="btn btn-primary w-full sm:w-auto">Send enquiry</button>
+          <button type="submit" class="btn btn-primary w-full sm:w-auto">Send</button>
         </div>
 
         <p class="text-[13px] text-[var(--color-muted)] pt-1">
@@ -121,19 +119,23 @@ const enquiryTypes = [
             </li>
             <li class="flex gap-3">
               <span class="eyebrow shrink-0 pt-0.5">02</span>
-              <span>We have a conversation – no charge, no pitch deck.</span>
+              <span>For coaching, we start with a conversation – no charge, no pressure. For a reading or an event, I'll send you the options and dates.</span>
             </li>
             <li class="flex gap-3">
               <span class="eyebrow shrink-0 pt-0.5">03</span>
-              <span>If I'm the right person for it, I'll propose something. If I'm not, I'll say so and point you somewhere better.</span>
+              <span>If I'm the right person for it, we book it. If I'm not, I'll say so and point you somewhere better.</span>
             </li>
           </ol>
         </div>
 
         <div class="border-t border-[var(--color-rule)] pt-8">
           <p class="eyebrow">Direct</p>
+          {whatsapp && (
+            <a href={whatsapp} class="btn btn-ghost mt-4" rel="noopener" target="_blank">Message me on WhatsApp</a>
+          )}
           <ul class="mt-4 space-y-2 text-[15px]">
             <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><a class="link" href={site.social.instagram} rel="noopener" target="_blank">Instagram – @modernmuse_tarot</a></li>
             <li><a class="link" href={site.social.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
           </ul>
           <p class="mt-6 text-[14px] text-[var(--color-muted)]">

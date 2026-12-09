@@ -1,12 +1,12 @@
 ---
 import { site } from "~/data/site";
 
-// Workshops, Modern Muse and Journal are unlisted until they go live
-// (Sept 2026). The pages still build and can be previewed by URL; they carry
-// noindex and are out of the sitemap. Restore these three lines to relaunch.
+// Dec 2026: coaching and tarot only. The journal stays unlisted until there
+// are new posts.
 const links = [
-  { href: "/work", label: "Work" },
   { href: "/coaching", label: "Coaching" },
+  { href: "/modern-muse", label: "Tarot" },
+  { href: "/workshops-events", label: "Workshops & events" },
   { href: "/about", label: "About" },
 ];
 
@@ -36,7 +36,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
         </a>
       ))}
       <a href="/contact" class="btn btn-primary !py-2.5 !px-5">
-        Start a conversation
+        Book
       </a>
     </nav>
 
@@ -64,7 +64,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
               {l.label}
             </a>
           ))}
-          <a href="/contact" class="btn btn-primary mt-2 w-full">Start a conversation</a>
+          <a href="/contact" class="btn btn-primary mt-2 w-full">Book</a>
         </nav>
       </div>
     </details>

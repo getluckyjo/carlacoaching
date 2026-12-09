@@ -6,8 +6,8 @@ interface Props {
 }
 const {
   eyebrow = "Let's talk",
-  title = "Bring the problem.",
-  body = "You don't need the brief perfectly worked out before you get in touch. We can figure out what kind of intervention – if any – will actually help.",
+  title = "Bring the situation.",
+  body = "It doesn't need to be tidy, and you don't need to know yet whether it's a coaching question or a tarot one. Working that out is part of the conversation.",
 } = Astro.props;
 ---
 <section class="bg-[var(--color-cream)] paper-texture border-t border-[var(--color-rule)]">
@@ -21,8 +21,8 @@ const {
       <div class="lg:col-span-5">
         <p class="lead reveal">{body}</p>
         <div class="mt-8 flex flex-wrap gap-3 reveal">
-          <a href="/contact" class="btn btn-primary">Start a conversation</a>
-          <a href="/contact#book" class="btn btn-ghost">Book a consultation</a>
+          <a href="/contact" class="btn btn-primary">Get in touch</a>
+          <a href="/workshops-events" class="btn btn-ghost">See what's on</a>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { site, practiceAreas, consultingFaqs, coachingFaqs, education } from "~/data/site";
+import { site, offers, coachingFaqs, education } from "~/data/site";
 
 /**
  * Title helpers.
@@ -7,7 +7,7 @@ import { site, practiceAreas, consultingFaqs, coachingFaqs, education } from "~/
  *   pageTitle()                       → homepage default
  */
 export function pageTitle(specific?: string, opts: { raw?: boolean } = {}) {
-  if (!specific) return "Carla le Roux | Leadership & Capability Transformation";
+  if (!specific) return "Carla le Roux | Integral Coaching & Tarot, Cape Town";
   if (opts.raw) return specific;
   return `${specific} | ${site.brand}`;
 }
@@ -25,25 +25,22 @@ export const personSchema = {
   "@id": `${site.domain}/#carla`,
   name: "Carla le Roux",
   url: site.domain,
-  jobTitle: "Learning & Capability Strategist",
+  jobTitle: "Integral Coach and tarot reader",
   description:
-    "Learning and capability strategist, programme designer and coach. Designs leadership, executive education and organisational capability programmes across Africa, Europe and the UK.",
+    "Integral Coach trained through the Centre for Coaching at the UCT Graduate School of Business, and founder of Modern Muse, a tarot practice in Cape Town.",
   email: `mailto:${site.email}`,
-  sameAs: [site.social.linkedin].filter(Boolean),
+  sameAs: [site.social.linkedin, site.social.instagram].filter(Boolean),
   alumniOf: education.map((e) => ({
     "@type": "CollegeOrUniversity",
     name: e.institution,
     description: e.qualification,
   })),
   knowsAbout: [
-    "Organisational learning strategy",
-    "Instructional design",
-    "Leadership development",
-    "Executive education",
-    "Adult learning and facilitation",
-    "Blended and digital learning",
-    "Organisational change",
-    "Executive coaching",
+    "Integral Coaching",
+    "Developmental coaching",
+    "Tarot",
+    "Reflective practice",
+    "Workshop facilitation",
   ],
   address: {
     "@type": "PostalAddress",
@@ -62,7 +59,7 @@ export const organisationSchema = {
   email: site.email,
   founder: { "@id": `${site.domain}/#carla` },
   description: site.description,
-  areaServed: "Worldwide",
+  areaServed: "Cape Town and online",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Cape Town",
@@ -81,15 +78,15 @@ export const websiteSchema = {
   publisher: { "@id": `${site.domain}/#practice` },
 };
 
-export const serviceSchemas = practiceAreas.map((a) => ({
+export const serviceSchemas = offers.map((o) => ({
   "@context": "https://schema.org",
   "@type": "Service",
-  "@id": `${site.domain}/work#${a.slug}`,
-  name: a.name,
-  description: a.summary,
+  "@id": `${site.domain}${o.cta.href}#${o.slug}`,
+  name: o.name,
+  description: o.summary,
   provider: { "@id": `${site.domain}/#practice` },
-  areaServed: "Worldwide",
-  serviceType: "Organisational learning and leadership development",
+  areaServed: "Cape Town and online",
+  serviceType: o.serviceType,
 }));
 
 export function faqSchema(faqs: readonly { q: string; a: string }[]) {
@@ -107,7 +104,6 @@ export function faqSchema(faqs: readonly { q: string; a: string }[]) {
   };
 }
 
-export const consultingFaqSchema = faqSchema(consultingFaqs);
 export const coachingFaqSchema = faqSchema(coachingFaqs);
 
 export function breadcrumbSchema(crumbs: { name: string; url: string }[]) {

@@ -1,43 +1,35 @@
 ---
 import BaseLayout from "~/components/layout/BaseLayout.astro";
 import Hero from "~/components/home/Hero.astro";
-import Clients from "~/components/home/Clients.astro";
 import Manifesto from "~/components/home/Manifesto.astro";
+import Offers from "~/components/home/Offers.astro";
 import Audiences from "~/components/home/Audiences.astro";
-import WhatIDo from "~/components/home/WhatIDo.astro";
-import Numbers from "~/components/home/Numbers.astro";
-import SelectedWork from "~/components/home/SelectedWork.astro";
-import HowIWork from "~/components/home/HowIWork.astro";
 import AboutPreview from "~/components/home/AboutPreview.astro";
+import JournalPreview from "~/components/home/JournalPreview.astro";
 import BigCTA from "~/components/home/BigCTA.astro";
 import { websiteSchema, personSchema, organisationSchema, serviceSchemas } from "~/lib/seo";
 
 /*
- * Structure follows female-founders.org: a full-sentence hero statement, a stat
- * trio, a partner wall, a declarative manifesto, three audience blocks, big
- * numbers over photography, then the proof.
+ * Dec 2026: repositioned around coaching and tarot. The consulting homepage
+ * (client wall, stat trio, practice areas, numbers, selected work) came off
+ * with the rest of the learning-design content; it's in git history.
  *
- * The bridge section came off the homepage on Carla's instruction (Sept 2026) –
- * too on the nose here; the content lives on in Bridge.astro and `bridge` in
- * site.ts for use in outreach.
+ * Order: who she is → the premise → the four ways in → who it's for → her →
+ * the ask. The journal block renders only once there are posts.
  *
- * Ground rhythm: paper → cream → paper → cream → photo → cream → paper → sand.
- * No two tinted sections adjacent, no dark grounds.
+ * Ground rhythm: paper → cream → paper → paper → cream → (paper) → cream.
  */
 ---
 <BaseLayout
-  title="Carla le Roux | Leadership &amp; Capability Transformation"
+  title="Carla le Roux | Integral Coaching &amp; Tarot, Cape Town"
   rawTitle
   jsonLd={[websiteSchema, personSchema, organisationSchema, ...serviceSchemas]}
 >
   <Hero />
-  <Clients />
   <Manifesto />
+  <Offers />
   <Audiences />
-  <WhatIDo />
-  <Numbers />
-  <SelectedWork />
-  <HowIWork />
   <AboutPreview />
+  <JournalPreview />
   <BigCTA />
 </BaseLayout>
