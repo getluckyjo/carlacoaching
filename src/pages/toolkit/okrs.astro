@@ -108,7 +108,9 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
     type KR = { id: string; text: string; unit: string; start: string; target: string; current: string; due: string; status: Status };
     type Obj = { id: string; title: string; why: string; owner: string; krs: KR[]; actions: string };
     type Checkin = { id: string; date: string; confidence: number; moved: string; stuck: string; next: string; progress: number };
-    type State = { project: string; start: string; end: string; purpose: string; objectives: Obj[]; checkins: Checkin[] };
+    type Draft = { date: string; confidence: string; moved: string; stuck: string; next: string };
+    // `draft` holds a half-written check-in, so closing the browser mid-sentence loses nothing.
+    type State = { project: string; start: string; end: string; purpose: string; objectives: Obj[]; checkins: Checkin[]; draft?: Draft };
 
     const today = () => new Date().toISOString().slice(0, 10);
     const plusDays = (d: string, n: number) => {
@@ -291,10 +293,15 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
         : `<p class="tk-tip">No check-ins yet. The first one is the hardest.</p>`;
     }
 
+    const DRAFT_KEYS = ["date", "confidence", "moved", "stuck", "next"] as const;
+    const readDraft = (): Draft =>
+      Object.fromEntries(DRAFT_KEYS.map((k) => [k, $<HTMLInputElement>(`[data-c="${k}"]`).value])) as Draft;
+
     function resetCheckinForm() {
-      $<HTMLInputElement>('[data-c="date"]').value = today();
-      $<HTMLInputElement>('[data-c="confidence"]').value = String(state.checkins[0]?.confidence ?? 6);
-      ["moved", "stuck", "next"].forEach((k) => ($<HTMLTextAreaElement>(`[data-c="${k}"]`).value = ""));
+      const d = state.draft;
+      $<HTMLInputElement>('[data-c="date"]').value = d?.date || today();
+      $<HTMLInputElement>('[data-c="confidence"]').value = d?.confidence || String(state.checkins[0]?.confidence ?? 6);
+      (["moved", "stuck", "next"] as const).forEach((k) => ($<HTMLTextAreaElement>(`[data-c="${k}"]`).value = d?.[k] ?? ""));
       $("[data-conf-out]").textContent = `${$<HTMLInputElement>('[data-c="confidence"]').value} / 10`;
     }
 
@@ -355,8 +362,10 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
           if (!k) return;
           (k as any)[t.dataset.k!] = t.value;
         }
-      } else if (t.dataset.c === "confidence") {
-        $("[data-conf-out]").textContent = `${t.value} / 10`;
+      } else if (t.dataset.c) {
+        if (t.dataset.c === "confidence") $("[data-conf-out]").textContent = `${t.value} / 10`;
+        state.draft = readDraft();
+        persist();
         return;
       } else return;
       persist();
@@ -392,6 +401,7 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
         }
         state.checkins.unshift({ id: uid(), date: v("date") || today(), confidence: Number(v("confidence")), moved: v("moved"), stuck: v("stuck"), next: v("next"), progress: overall() });
         state.checkins.sort((a, b) => b.date.localeCompare(a.date));
+        delete state.draft;
         renderCheckins();
         resetCheckinForm();
       } else if (t.closest("[data-del-ci]")) {

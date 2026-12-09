@@ -43,7 +43,21 @@ export function status(text: string) {
   document.querySelectorAll<HTMLElement>("[data-tk-status]").forEach((s) => (s.textContent = text));
 }
 
+/**
+ * Ask the browser to keep this site's storage even when the disk fills up, so
+ * a client's entries aren't silently cleared. Browsers may say no (Safari
+ * still clears storage for sites not visited in 7 days); the Download button
+ * stays the backstop for that.
+ */
+let askedToPersist = false;
+function keepStorage() {
+  if (askedToPersist) return;
+  askedToPersist = true;
+  try { void navigator.storage?.persist?.().catch(() => {}); } catch {}
+}
+
 export function save(key: string, data: unknown) {
+  keepStorage();
   const savedAt = new Date().toISOString();
   try {
     localStorage.setItem(key, JSON.stringify({ savedAt, data }));

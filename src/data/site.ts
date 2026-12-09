@@ -204,3 +204,47 @@ export const coachingFaqs: readonly Faq[] = [
     a: "We work in coaching containers rather than one-off sessions. A typical engagement is around 12 sessions, although a shorter five-session journey can work well for a more focused question or specific transition. The work usually unfolds over several months, because meaningful change needs space to develop – between sessions there are practices and reflections to carry into everyday life, since the real work of coaching happens not only in the conversation, but in how new ways of seeing and acting begin to show up in the world. We'll agree the shape of the journey together upfront, making sure the approach fits what you're hoping to explore and create.",
   },
 ];
+
+/* ---------------- What's on ---------------- */
+
+/**
+ * Dated public events. Listed on /workshops-events and the homepage while
+ * they're upcoming, with Event JSON-LD. "Upcoming" is decided at build time,
+ * so a past event drops off at the next deploy. Facts come from the ticket
+ * page – don't add a date, price or venue that isn't published there.
+ */
+export type SiteEvent = {
+  slug: string;
+  name: string;
+  kicker: string;
+  start: string; // ISO with +02:00
+  end: string;
+  venue: string;
+  address: { street: string; locality: string; postalCode: string };
+  price: string;
+  priceAmount: number;
+  age?: string;
+  summary: string;
+  ticketUrl: string;
+};
+
+export const events: readonly SiteEvent[] = [
+  {
+    slug: "cursed-thursdays-2026-12-10",
+    name: "Cursed Thursdays: Tarot Night & Alchemical Cocktails",
+    kicker: "The last one of 2026",
+    start: "2026-12-10T18:30:00+02:00",
+    end: "2026-12-10T21:00:00+02:00",
+    venue: "The Secret Gin Bar",
+    address: { street: "64A Wale St", locality: "Cape Town City Centre", postalCode: "8000" },
+    price: "R300, with an alchemical cocktail by Inzalo Agave",
+    priceAmount: 300,
+    age: "18+",
+    summary:
+      "One night, two tables. Bring your cards to the readers' meet-up at 18:30 for a short workshop and the spread of the night, or book a half-hour slot and have your cards read by the collective.",
+    ticketUrl: "https://www.quicket.co.za/events/374060-cursed-thursdays-tarot-night-alchemical-cocktails-2026/",
+  },
+];
+
+export const upcomingEvents = (now = new Date()) =>
+  events.filter((e) => new Date(e.end) > now).sort((a, b) => a.start.localeCompare(b.start));
