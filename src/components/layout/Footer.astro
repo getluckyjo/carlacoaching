@@ -32,8 +32,8 @@ const whatsapp = whatsappHref();
 
 <footer class="footer-blue border-t border-[var(--color-blue-deep)] bg-[var(--color-blue-deep)]">
   <div class="container-page py-16 md:py-20">
-    <div class="grid gap-12 md:grid-cols-12">
-      <div class="md:col-span-5">
+    <div class="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-12">
+      <div class="col-span-2 lg:col-span-3">
         <p class="text-[1.5rem] font-bold leading-none tracking-[-0.03em]">{site.name}</p>
         <p class="mt-4 text-[15px] max-w-[36ch] text-[var(--color-ink-soft)]">
           Integral Coaching · Modern Muse tarot<br />
@@ -45,7 +45,7 @@ const whatsapp = whatsappHref();
       </div>
 
       {columns.map((col) => (
-        <nav class="md:col-span-2" aria-label={col.heading}>
+        <nav class="lg:col-span-2" aria-label={col.heading}>
           <p class="eyebrow mb-4">{col.heading}</p>
           <ul class="space-y-2.5">
             {col.links.map((l) => (
@@ -59,7 +59,7 @@ const whatsapp = whatsappHref();
         </nav>
       ))}
 
-      <div class="md:col-span-3">
+      <div class="lg:col-span-3">
         <p class="eyebrow mb-4">Get in touch</p>
         <ul class="space-y-2.5 text-[15px]">
           <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>

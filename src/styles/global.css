@@ -158,9 +158,9 @@
      but is harmless to keep). */
   .heading-spaced {
     font-family: var(--font-serif);
-    font-size: clamp(1.6rem, 3vw, 2.75rem);
+    font-size: clamp(2.05rem, 3.2vw, 2.9rem);
     font-weight: 400;
-    line-height: 1.2;
+    line-height: 1.12;
     letter-spacing: -0.01em;
     text-transform: none;
   }
@@ -218,10 +218,11 @@
   .card {
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-lg);
-    padding: 30px;
+    padding: 24px;
     background: var(--color-paper);
     transition: border-color 200ms ease, background-color 200ms ease;
   }
+  @media (min-width: 768px) { .card { padding: 30px; } }
   .card:hover { border-color: var(--color-gold-bright); }
   .card-cream { background: var(--color-cream); border-color: transparent; }
   .card-cream:hover { border-color: var(--color-gold-bright); }
@@ -295,6 +296,9 @@
     background: var(--color-paper);
     font-family: var(--font-sans); font-size: 15px; color: var(--color-ink);
   }
+  /* 16px on phones, or iOS Safari zooms the page when a field is tapped. */
+  @media (max-width: 767px) { .field { font-size: 16px; } }
+  .field::placeholder { color: var(--color-muted); font-weight: 400; }
   .field:focus { outline: none; border-color: var(--color-pink-deep); }
   .field-label { display: block; font-size: 13px; font-weight: 650; }
 }

@@ -44,6 +44,12 @@ const whatsapp = whatsappHref("Hi Carla, I found you through your website.");
       need to be tidy – working out what you're actually asking is part of the
       work.
     </p>
+    {whatsapp && (
+      <p class="mt-6 text-[15px] text-[var(--color-ink-soft)] reveal">
+        Rather type it on your phone?
+        <a href={whatsapp} class="link font-semibold" rel="noopener" target="_blank">Message me on WhatsApp</a>.
+      </p>
+    )}
   </section>
 
   <section class="container-page pb-24 md:pb-32">
@@ -51,7 +57,7 @@ const whatsapp = whatsappHref("Hi Carla, I found you through your website.");
       <!-- Form -->
       <form
         id="enquiry"
-        class="md:col-span-7 card !p-7 md:!p-9 space-y-5 reveal"
+        class="md:col-span-7 card !p-5 sm:!p-7 md:!p-9 space-y-5 reveal"
         method="POST"
         action={formAction}
       >

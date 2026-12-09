@@ -342,7 +342,7 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
         .map(
           (l) => `<div class="tk-row ${cls}" data-row="${l.id}" data-list="${list}">
             <input aria-label="Name" data-k="name" type="text" value="${esc(l.name)}" placeholder="${list === "funding" ? "e.g. Own capital" : "Name"}" />
-            <input aria-label="${amountLabel}" data-k="amount" type="text" inputmode="numeric" value="${esc(l.amount)}" placeholder="R" />
+            <input aria-label="${amountLabel}" data-k="amount" type="text" inputmode="numeric" value="${esc(l.amount)}" placeholder="${list === "overheads" ? "R / month" : "R"}" />
             ${monthSelect(l.month || 1, monthLabel, 'data-k="month"', s)}
             <button type="button" class="tk-x" data-del aria-label="Remove line">×</button>
           </div>`,
