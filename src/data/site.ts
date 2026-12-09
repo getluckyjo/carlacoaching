@@ -30,7 +30,7 @@ export const site = {
   /** WhatsApp number in international format, digits only (e.g. "27821234567").
    *  Empty until Carla confirms which number to publish – the WhatsApp buttons
    *  only render once this is set. */
-  whatsapp: "",
+  whatsapp: "27638488065",
   social: {
     /** The CV lists /carlapotgieter against a Carla le Roux brand name.
      *  Keep or migrate – open question, PROJECT.md §10. */
