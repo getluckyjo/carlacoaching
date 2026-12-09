@@ -510,95 +510,22 @@ import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
       persist();
     });
 
-    // –– Excel download: one sheet comparing every use case, then one sheet each. ––
+    // –– Excel download: a live workbook (see lib/toolkit-excel.ts). ––
     async function downloadExcel() {
-      const { default: writeExcelFile } = await import("write-excel-file/browser");
-      const R = '"R" #,##0;[Red]-"R" #,##0;"–"';
-      const INK = "#1A1A1A", CREAM = "#EFE8DA", GOLD = "#8A6A2B";
-      const money = (v: number, extra: object = {}) => ({ value: Math.round(v), type: Number, format: R, ...extra });
-      const share = (v: number, extra: object = {}) => (Number.isFinite(v) ? { value: v / 100, type: Number, format: "0%", ...extra } : { value: "–", ...extra });
-      const head = (v: string) => ({ value: v, fontWeight: "bold", backgroundColor: CREAM, bottomBorderStyle: "thin", bottomBorderColor: INK });
-      const bold = { fontWeight: "bold" };
-      const key = { fontWeight: "bold", topBorderStyle: "thin", topBorderColor: INK };
-      const group = (label: string, span: number) => [{ value: label.toUpperCase(), fontWeight: "bold", textColor: GOLD, columnSpan: span }, ...Array(span - 1).fill(null)];
-      const used = new Set<string>();
-      const sheetName = (name: string) => {
-        let base = (name || "Untitled").replace(/[\[\]:*?/\\]/g, " ").trim().slice(0, 28) || "Untitled";
-        let n = base, i = 2;
-        while (used.has(n.toLowerCase())) n = `${base.slice(0, 25)} (${i++})`;
-        used.add(n.toLowerCase());
-        return n;
-      };
-
-      // Summary
-      used.add("all use cases");
-      const all = state.scenarios.map((s) => ({ s, r: compute(s) }));
-      const summary = [
-        [{ value: "12-month cashflow · all use cases", fontWeight: "bold", fontSize: 14 }],
-        [{ value: `Carla le Roux · Coaching · downloaded ${new Date().toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}`, textColor: "#6B6B6B" }],
-        [],
-        ["Use case", "Starts", "Revenue", "Gross margin", "Operating profit", "Month 12 profit", "Once-off costs", "Cash needed", "Break-even"].map(head),
-        ...all.map(({ s, r }) => [
-          { value: s.name || "Untitled", ...bold },
-          { value: monthNames(s)[0] },
-          money(r.t.revenue),
-          share(r.t.margin),
-          money(r.t.operating),
-          money(r.t.month12),
-          money(r.t.onceOff),
-          money(r.t.cashNeeded),
-          { value: r.t.be < 0 ? "Not in 12 months" : monthNames(s)[r.t.be] },
-        ]),
-      ];
-      const sheets: any[] = [{ sheet: "All use cases", data: summary, columns: [{ width: 30 }, { width: 10 }, ...Array(6).fill({ width: 16 }), { width: 18 }], stickyRowsCount: 4 }];
-
-      // One sheet per use case, laid out like the table on the page.
-      for (const { s, r } of all) {
-        const names = monthNames(s);
-        const span = M + 2;
-        const line = (label: string, a: number[], style: object = {}, total = true, indent = false) => [
-          { value: label, ...(indent ? { indent: 1 } : {}), ...style },
-          ...a.map((v) => money(v, style)),
-          total ? money(a.reduce((x, y) => x + y, 0), style) : null,
-        ];
-        const data: any[] = [
-          [{ value: s.name || "Untitled", fontWeight: "bold", fontSize: 14 }],
-          [{ value: `12-month cashflow from ${names[0]} · Carla le Roux · Coaching`, textColor: "#6B6B6B" }],
-          [],
-          [head("Revenue, 12 months"), money(r.t.revenue, bold)],
-          [head("Gross margin"), share(r.t.margin, bold)],
-          [head("Operating profit"), money(r.t.operating, bold)],
-          [head("Profit in month 12"), money(r.t.month12, bold)],
-          [head("Cash you need to put in"), money(r.t.cashNeeded, bold)],
-          [head("Break-even"), { value: beText(s, r.t.be), ...bold }],
-          [],
-          ["Rand", ...names, "Total"].map(head),
-          group("Revenue", span),
-          ...r.streams.map((x) => line(x.st.name || "Untitled stream", x.rev, {}, true, true)),
-          line("Total revenue", r.revenue, bold),
-          line("Direct costs", r.direct.map((v) => -v), {}, true, true),
-          line("Gross profit", r.gross, bold),
-          [{ value: "Gross margin", indent: 1 }, ...range.map((i) => (r.revenue[i] ? share((r.gross[i] / r.revenue[i]) * 100) : null)), share(r.t.margin)],
-          group("Overheads", span),
-          ...r.overheads.filter((x) => x.v.some(Boolean)).map((x) => line(x.o.name || "Overhead", x.v.map((v) => -v), {}, true, true)),
-          line("Total overheads", r.ohTotal.map((v) => -v), bold),
-          line("Operating profit", r.operating, key),
-        ];
-        const onceOff = r.onceOff.filter((x) => x.v.some(Boolean));
-        const funding = r.funding.filter((x) => x.v.some(Boolean));
-        if (onceOff.length || funding.length) {
-          data.push(group("Once-off and funding", span));
-          onceOff.forEach((x) => data.push(line(x.l.name || "Once-off cost", x.v.map((v) => -v), {}, true, true)));
-          funding.forEach((x) => data.push(line(x.l.name || "Funding", x.v, {}, true, true)));
-        }
-        data.push(line("Net cash flow", r.netFlow, bold));
-        data.push(group("Bank", span));
-        data.push(line("Opening balance", r.openings, {}, false, true));
-        data.push([...line("Closing balance", r.closing, key, false).slice(0, -1), money(r.closing[M - 1], key)]);
-        sheets.push({ sheet: sheetName(s.name), data, columns: [{ width: 30 }, ...Array(M + 1).fill({ width: 12 })], stickyRowsCount: 11, stickyColumnsCount: 1, orientation: "landscape" });
-      }
-
-      await writeExcelFile(sheets).toFile(`12-month-cashflow-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      const { cashflowWorkbook } = await import("~/lib/toolkit-excel");
+      const cases = state.scenarios.map((s) => {
+        const r = compute(s);
+        return {
+          name: s.name,
+          months: monthNames(s),
+          opening: num(s.opening),
+          streams: r.streams.map((x) => ({ name: x.st.name, unit: x.st.unit, price: num(x.st.price), directPct: num(x.st.direct), units: x.u })),
+          overheads: r.overheads.map((x) => ({ name: x.o.name, v: x.v })),
+          onceOff: r.onceOff.map((x) => ({ name: x.l.name, v: x.v })),
+          funding: r.funding.map((x) => ({ name: x.l.name, v: x.v })),
+        };
+      });
+      await cashflowWorkbook(cases, `12-month-cashflow-${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
 
     wireBar({
