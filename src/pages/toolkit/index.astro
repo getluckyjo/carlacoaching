@@ -1,0 +1,69 @@
+---
+import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
+
+/*
+ * Toolkit hub. Unlisted: noindex, out of the sitemap, linked only from what
+ * Carla sends a client. Three working tools for a client deciding what a
+ * venture – or a space – should become, and then holding themselves to it.
+ */
+
+const tools = [
+  {
+    href: "/toolkit/plan",
+    n: "01",
+    name: "One-page plan",
+    when: "Start here",
+    body: "Five questions – what it is, who it's for, why you, what it needs, how it pays back – plus the honest test. One page for each use case, scored side by side.",
+  },
+  {
+    href: "/toolkit/cashflow",
+    n: "02",
+    name: "12-month cashflow",
+    when: "Then the numbers",
+    body: "Build each use case from its revenue streams: price, how many, from which month. See the margin, the month it breaks even and the cash you need to put in.",
+  },
+  {
+    href: "/toolkit/okrs",
+    n: "03",
+    name: "OKR tracker",
+    when: "Once you've chosen",
+    body: "Three objectives for the next 90 days, the key results that prove them, and a ten-minute weekly check-in we read together before each session.",
+  },
+];
+---
+
+<ToolkitLayout
+  title="Toolkit"
+  eyebrow="Three tools"
+  description="Three working tools for deciding what a venture should become, and holding yourself to it."
+  current="hub"
+>
+  <Fragment slot="intro">
+    <h1 class="display-xl max-w-[20ch]">
+      Decide what it becomes. <span class="display-serif display-gold">Then make it so.</span>
+    </h1>
+    <p class="lead mt-8">
+      Three tools to use between our sessions. The first two help you compare what the space could become – on paper and in rand – before you commit. The third keeps you honest once you have.
+    </p>
+    <p class="mt-5 text-[15px] text-[var(--color-ink-soft)] max-w-[62ch]">
+      Everything you type stays in this browser and saves as you go. Nothing reaches me until you press send. If you switch devices, download a copy and load it on the other one. Works on a phone; easier on a laptop.
+    </p>
+  </Fragment>
+
+  <section class="container-page pt-6 pb-28">
+    <div class="grid gap-5 md:grid-cols-3">
+      {tools.map((t) => (
+        <a href={t.href} class="card group flex flex-col gap-4 !p-8">
+          <span class="tk-num">{t.n}</span>
+          <p class="eyebrow">{t.when}</p>
+          <h2 class="display-l !text-[clamp(1.5rem,2.2vw,2rem)] group-hover:text-[var(--color-pink-deep)] transition-colors">{t.name}</h2>
+          <p class="text-[15px] text-[var(--color-ink-soft)] flex-1">{t.body}</p>
+          <span class="link text-[15px] font-semibold">Open it</span>
+        </a>
+      ))}
+    </div>
+    <p class="mt-10 tk-tip">
+      The one-page plan is built on the five fundamentals of a pitch Johannes le Roux teaches at the Airbnb Entrepreneurship Academy. Name a use case the same way in the plan and the cashflow, and the numbers carry across.
+    </p>
+  </section>
+</ToolkitLayout>

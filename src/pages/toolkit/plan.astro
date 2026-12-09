@@ -1,0 +1,539 @@
+---
+import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
+
+/*
+ * Toolkit 01 – the one-page plan.
+ *
+ * Built on Johannes le Roux's five fundamentals of a pitch, the framework he
+ * teaches at the Airbnb Entrepreneurship Academy: what is it, who is it for,
+ * why you, what do you need, how does it pay back. Carla adds a sixth box –
+ * the honest test – because a plan is also a way of finding out you shouldn't.
+ *
+ * Several use cases can live side by side, so a client deciding what a space
+ * or a venture should become can write each one up the same way and compare.
+ * Printing gives one A4 page per use case.
+ */
+
+const fundamentals = [
+  {
+    n: "01",
+    title: "What is it, and how does it work?",
+    guide: "Get specific. Not “a creative space” – what someone actually walks in and does, and what they pay for. If it won't fit in one sentence, it isn't ready yet.",
+    fields: [
+      { f: "how", label: "How it works", tip: "A day in the space. Who runs it, the hours, how people book or buy, what you need in place to open the door.", rows: 4 },
+    ],
+  },
+  {
+    n: "02",
+    title: "Who is it for, and why do they need it?",
+    guide: "Start with the people, not the space. What are they doing now instead, and what's wrong with it?",
+    fields: [
+      { f: "who", label: "The customer", tip: "Be narrow. “Freelance designers within a 10-minute walk” beats “young professionals”.", rows: 3 },
+      { f: "need", label: "The gap", tip: "The problem or the opportunity – what's missing around the space today, and why now.", rows: 3 },
+      { f: "evidence", label: "The evidence", tip: "What you've seen, counted or been told. Waiting lists, foot traffic, what neighbours charge, conversations you've had.", rows: 3 },
+    ],
+  },
+  {
+    n: "03",
+    title: "Why you?",
+    guide: "Investors – and you – are betting on the person as much as the idea. What do you bring that someone else with the same keys wouldn't?",
+    fields: [
+      { f: "edge", label: "Your edge", tip: "Experience, network, access, a story. Why this, for you, specifically.", rows: 3 },
+      { f: "gaps", label: "What you'd need around you", tip: "The skills or people you don't have yet, and who could fill them.", rows: 2 },
+    ],
+  },
+] as const;
+---
+
+<ToolkitLayout
+  title="One-page plan"
+  eyebrow="01 · One-page plan"
+  description="Five questions, one page per use case."
+  current="plan"
+  sendSubject="One-page plan"
+>
+  <Fragment slot="intro">
+    <h1 class="display-xl max-w-[18ch]">One page. <span class="display-serif display-gold">Five questions.</span></h1>
+    <p class="lead mt-8">
+      Write each use case for the space up the same way, so you can put them side by side. Five questions that any investor, partner or bank will ask – and that are worth asking yourself first.
+    </p>
+    <p class="mt-5 text-[15px] text-[var(--color-ink-soft)] max-w-[62ch]">
+      Short answers are better than long ones. Leave a box empty if you don't know yet – that's useful information too. Everything saves in this browser as you type.
+    </p>
+  </Fragment>
+
+  <section class="container-page pt-10 pb-16 tk-noprint">
+    <div class="max-w-[920px] grid gap-8">
+
+      <!-- Use cases -->
+      <div class="card card-cream grid gap-4">
+        <div>
+          <p class="tk-label">Use cases</p>
+          <p class="tk-tip mt-1">One for each thing the space could become. Add as many as you're seriously considering.</p>
+        </div>
+        <div class="tk-switch" data-cases></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="tk-add" data-add-case>+ Add a use case</button>
+          <button type="button" class="tk-btn tk-btn-quiet" data-dup-case>Duplicate this one</button>
+          <button type="button" class="tk-btn tk-btn-quiet" data-del-case>Remove this one</button>
+        </div>
+      </div>
+
+      <form class="grid gap-8" data-plan onsubmit="return false">
+        <div class="card grid gap-5">
+          <label>Name of this use case
+            <small>Short – it's the label on the tab. Use the same name in the cashflow and the numbers line up.</small>
+            <input data-f="name" type="text" placeholder="e.g. Members' studio" />
+          </label>
+          <label>The idea in one sentence
+            <small>The line you'd say if you had the length of a lift ride.</small>
+            <input data-f="oneLiner" type="text" placeholder="e.g. A bookable studio for photographers and makers, by the hour or the month." />
+          </label>
+        </div>
+
+        {fundamentals.map((s) => (
+          <div class="grid gap-5">
+            <div class="tk-head">
+              <span class="tk-num">{s.n}</span>
+              <div>
+                <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">{s.title}</h2>
+                <p class="tk-guide">{s.guide}</p>
+              </div>
+            </div>
+            <div class="card grid gap-5">
+              {s.fields.map((x) => (
+                <label>{x.label}
+                  <small>{x.tip}</small>
+                  <textarea data-f={x.f} rows={x.rows}></textarea>
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <!-- 04 -->
+        <div class="grid gap-5">
+          <div class="tk-head">
+            <span class="tk-num">04</span>
+            <div>
+              <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">How much do you need, and for what?</h2>
+              <p class="tk-guide">Specific is fundable. Vague isn't. “Fit-out R180 000” gets a follow-up question; “getting started costs” doesn't.</p>
+            </div>
+          </div>
+          <div class="card grid gap-5">
+            <div>
+              <p class="tk-label">Use of funds</p>
+              <p class="tk-tip mt-1">Fit-out, furniture and equipment, deposits and licences, marketing to open, and enough working capital to carry the slow months.</p>
+              <div class="grid gap-2 mt-3" data-funds></div>
+              <button type="button" class="tk-add mt-3" data-add-fund>+ Add a line</button>
+              <p class="mt-4 text-[15px] font-bold" data-funds-total></p>
+              <p class="tk-tip mt-1" data-funds-link></p>
+            </div>
+            <label>Where it comes from
+              <small>Your own cash, a bond or loan, a partner, an investor. If it's an investor: how much, for what share.</small>
+              <textarea data-f="source" rows="2"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <!-- 05 -->
+        <div class="grid gap-5">
+          <div class="tk-head">
+            <span class="tk-num">05</span>
+            <div>
+              <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">How does it make money, and what comes back?</h2>
+              <p class="tk-guide">If someone puts in R100, how do they get more than R100 back – and when? That someone might be you.</p>
+            </div>
+          </div>
+          <div class="card grid gap-5">
+            <label>How it makes money
+              <small>Each revenue stream: what you sell, the price, how many a month. Rentals, memberships, events, commission, a café. The cashflow does the maths.</small>
+              <textarea data-f="model" rows="3"></textarea>
+            </label>
+            <label>The return
+              <small>Monthly profit once it's settled, how long until the money in is paid back, and what a fair split looks like for anyone else involved.</small>
+              <textarea data-f="roi" rows="3"></textarea>
+            </label>
+            <p class="tk-tip" data-cf-link></p>
+          </div>
+        </div>
+
+        <!-- 06 -->
+        <div class="grid gap-5">
+          <div class="tk-head">
+            <span class="tk-num">06</span>
+            <div>
+              <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">The honest test.</h2>
+              <p class="tk-guide">A plan is also a way of finding out you shouldn't. These two answers often matter more than the other five.</p>
+            </div>
+          </div>
+          <div class="card grid gap-5 md:grid-cols-2">
+            <label>What has to be true for this to work?
+              <small>The two or three assumptions everything rests on. These become your first key results.</small>
+              <textarea data-f="mustBeTrue" rows="4"></textarea>
+            </label>
+            <label>What would make it a no?
+              <small>Decide it now, while you're not yet attached.</small>
+              <textarea data-f="makesNo" rows="4"></textarea>
+            </label>
+          </div>
+        </div>
+      </form>
+
+      <!-- Compare -->
+      <div class="grid gap-5 pt-6">
+        <div>
+          <h2 class="heading-spaced">Side by side.</h2>
+          <p class="tk-guide">Score each use case from 1 to 5. Don't overthink it – the point is to see where your gut and the numbers disagree.</p>
+        </div>
+        <div class="tk-scroll"><table class="tk-table" data-compare></table></div>
+        <p class="tk-tip">Revenue, profit and cash needed come from the 12-month cashflow, matched by name.</p>
+      </div>
+
+      <div class="card grid gap-3">
+        <h2 class="heading-spaced">Your page.</h2>
+        <p class="tk-guide !mt-0">This is what prints – one A4 page for each use case. Use <em>Print or save as PDF</em> at the top to send it or take it to a meeting.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- The sheets. On screen only the current one shows; in print, all of them, one per page. -->
+  <section class="container-page pb-16" data-sheets></section>
+
+  <script>
+    import { KEYS, uid, esc, num, rand, load, save, welcome, wireBar, wireSend, debounce } from "~/lib/toolkit";
+
+    type Fund = { id: string; item: string; amount: string };
+    type Case = {
+      id: string; name: string; oneLiner: string; how: string; who: string; need: string; evidence: string;
+      edge: string; gaps: string; funds: Fund[]; source: string; model: string; roi: string;
+      mustBeTrue: string; makesNo: string; scores: Record<string, number>;
+    };
+    type State = { active: string; cases: Case[] };
+
+    const CRITERIA = [
+      ["demand", "Demand is real"],
+      ["edge", "I'm the right person"],
+      ["capital", "Capital I can carry"],
+      ["return", "Return worth the risk"],
+      ["life", "Fits the life I want"],
+      ["energy", "I'd enjoy running it"],
+    ] as const;
+
+    const TEXT = ["name", "oneLiner", "how", "who", "need", "evidence", "edge", "gaps", "source", "model", "roi", "mustBeTrue", "makesNo"] as const;
+
+    const blankFunds = (): Fund[] =>
+      ["Fit-out and building work", "Furniture and equipment", "Deposits, licences and compliance", "Marketing to open", "Working capital"].map((item) => ({ id: uid(), item, amount: "" }));
+
+    const blank = (name = "Use case 1"): Case => ({
+      id: uid(), name, oneLiner: "", how: "", who: "", need: "", evidence: "", edge: "", gaps: "",
+      funds: blankFunds(), source: "", model: "", roi: "", mustBeTrue: "", makesNo: "", scores: {},
+    });
+
+    const fresh = (): State => {
+      const c = blank();
+      return { active: c.id, cases: [c] };
+    };
+
+    let state: State = fresh();
+    const saved = load<State>(KEYS.plan);
+    if (saved?.data?.cases?.length) {
+      state = saved.data;
+      welcome(saved.savedAt);
+    }
+
+    const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+    const current = () => state.cases.find((c) => c.id === state.active) ?? state.cases[0];
+    const fundsTotal = (c: Case) => c.funds.reduce((s, f) => s + num(f.amount), 0);
+
+    // Numbers from the cashflow tool, matched on use-case name.
+    type CfSummary = { revenue: number; net: number; cashNeeded: number; breakEven: string };
+    const cashflowFor = (name: string): CfSummary | null => {
+      const cf = load<any>(KEYS.cashflow);
+      const s = cf?.data?.summaries?.[name.trim().toLowerCase()];
+      return s ?? null;
+    };
+
+    function renderCases() {
+      $("[data-cases]").innerHTML = state.cases
+        .map((c) => `<button type="button" class="tk-chip" data-case="${c.id}" aria-pressed="${c.id === state.active}">${esc(c.name || "Untitled")}</button>`)
+        .join("");
+      ($("[data-del-case]") as HTMLButtonElement).hidden = state.cases.length < 2;
+    }
+
+    function fillForm() {
+      const c = current();
+      TEXT.forEach((k) => {
+        const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-f="${k}"]`);
+        if (el) el.value = c[k] ?? "";
+      });
+      renderFunds();
+    }
+
+    function renderFunds() {
+      const c = current();
+      $("[data-funds]").innerHTML = c.funds
+        .map(
+          (f) => `<div class="tk-row flex gap-2 items-center" data-fund="${f.id}">
+            <input aria-label="What for" data-ff="item" type="text" value="${esc(f.item)}" placeholder="What for" class="flex-[3]" />
+            <input aria-label="Amount in rand" data-ff="amount" type="text" inputmode="numeric" value="${esc(f.amount)}" placeholder="R" class="flex-[1.3]" />
+            <button type="button" class="tk-x" data-del-fund aria-label="Remove line">×</button>
+          </div>`,
+        )
+        .join("");
+      renderFundsTotal();
+    }
+
+    function renderFundsTotal() {
+      const c = current();
+      $("[data-funds-total]").textContent = `Total: ${rand(fundsTotal(c))}`;
+      const cf = cashflowFor(c.name);
+      $("[data-funds-link]").textContent = cf
+        ? `Your cashflow for “${c.name}” says the lowest cash point needs ${rand(cf.cashNeeded)} put in. ${cf.cashNeeded > fundsTotal(c) ? "That's more than this list – check working capital." : "This list covers it."}`
+        : "Build this use case in the 12-month cashflow under the same name and the cash it needs shows up here.";
+      $("[data-cf-link]").textContent = cf
+        ? `From your cashflow: ${rand(cf.revenue)} revenue and ${rand(cf.net)} operating profit in the first 12 months. ${cf.breakEven}.`
+        : "";
+    }
+
+    function renderCompare() {
+      const head = `<thead><tr><th>Use case</th>${CRITERIA.map(([, l]) => `<th>${l}</th>`).join("")}<th>Score</th><th>12-month revenue</th><th>Operating profit</th><th>Cash needed</th></tr></thead>`;
+      const rows = state.cases
+        .map((c) => {
+          const total = CRITERIA.reduce((s, [k]) => s + (c.scores[k] || 0), 0);
+          const cf = cashflowFor(c.name);
+          return `<tr><td>${esc(c.name || "Untitled")}</td>${CRITERIA.map(
+            ([k, l]) => `<td><select aria-label="${esc(c.name)}: ${l}" data-score="${c.id}:${k}" style="width:auto;margin:0;padding:4px 8px">
+              ${["", 1, 2, 3, 4, 5].map((v) => `<option value="${v}" ${String(c.scores[k] || "") === String(v) ? "selected" : ""}>${v || "–"}</option>`).join("")}
+            </select></td>`,
+          ).join("")}<td><strong>${total} / ${CRITERIA.length * 5}</strong></td>
+            <td>${cf ? rand(cf.revenue) : "–"}</td><td class="${cf && cf.net < 0 ? "tk-neg" : ""}">${cf ? rand(cf.net) : "–"}</td><td>${cf ? rand(cf.cashNeeded) : "–"}</td></tr>`;
+        })
+        .join("");
+      $("[data-compare]").innerHTML = head + `<tbody>${rows}</tbody>`;
+    }
+
+    const para = (s: string) => (s.trim() ? esc(s).replace(/\n/g, "<br>") : `<span class="sheet-empty">Not yet answered.</span>`);
+
+    function sheet(c: Case) {
+      const total = fundsTotal(c);
+      const funds = c.funds.filter((f) => f.item.trim() || num(f.amount));
+      const cf = cashflowFor(c.name);
+      return `<article class="sheet ${c.id === state.active ? "is-current" : ""}">
+        <header class="sheet-head">
+          <p class="sheet-eyebrow">One-page plan</p>
+          <h3 class="sheet-title">${esc(c.name || "Untitled")}</h3>
+          <p class="sheet-line">${c.oneLiner.trim() ? esc(c.oneLiner) : `<span class="sheet-empty">The idea in one sentence.</span>`}</p>
+        </header>
+        <div class="sheet-grid">
+          <section><h4><span>01</span> What it is and how it works</h4><p>${para(c.how)}</p></section>
+          <section><h4><span>02</span> Who it's for and why</h4><p>${para(c.who)}</p>${c.need.trim() ? `<p>${para(c.need)}</p>` : ""}${c.evidence.trim() ? `<p class="sheet-small"><strong>Evidence:</strong> ${para(c.evidence)}</p>` : ""}</section>
+          <section><h4><span>03</span> Why me</h4><p>${para(c.edge)}</p>${c.gaps.trim() ? `<p class="sheet-small"><strong>Who I'd need:</strong> ${para(c.gaps)}</p>` : ""}</section>
+          <section><h4><span>04</span> What it needs</h4>
+            ${funds.length ? `<table class="sheet-funds">${funds.map((f) => `<tr><td>${esc(f.item)}</td><td>${num(f.amount) ? rand(num(f.amount)) : "–"}</td></tr>`).join("")}<tr class="sheet-total"><td>Total</td><td>${rand(total)}</td></tr></table>` : `<p>${para("")}</p>`}
+            ${c.source.trim() ? `<p class="sheet-small"><strong>From:</strong> ${para(c.source)}</p>` : ""}
+          </section>
+          <section><h4><span>05</span> How it pays back</h4><p>${para(c.model)}</p>${c.roi.trim() ? `<p>${para(c.roi)}</p>` : ""}
+            ${cf ? `<p class="sheet-nums"><span><b>${rand(cf.revenue)}</b> revenue, yr 1</span><span><b>${rand(cf.net)}</b> operating profit, yr 1</span><span><b>${rand(cf.cashNeeded)}</b> cash needed</span></p>` : ""}
+          </section>
+          <section class="sheet-test"><h4><span>06</span> The honest test</h4>
+            <p><strong>Has to be true:</strong> ${para(c.mustBeTrue)}</p>
+            <p><strong>It's a no if:</strong> ${para(c.makesNo)}</p>
+          </section>
+        </div>
+        <footer class="sheet-foot"><span>Carla le Roux · Coaching</span><span>${new Date().toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}</span></footer>
+      </article>`;
+    }
+
+    function renderSheets() {
+      $("[data-sheets]").innerHTML = state.cases.map(sheet).join("");
+    }
+
+    const persist = () => save(KEYS.plan, state);
+    const later = debounce(() => {
+      renderSheets();
+      renderCompare();
+    }, 200);
+
+    function renderAll() {
+      renderCases();
+      fillForm();
+      renderCompare();
+      renderSheets();
+    }
+
+    // –– Events ––
+    $("[data-plan]").addEventListener("input", (e) => {
+      const t = e.target as HTMLInputElement;
+      const c = current();
+      if (t.dataset.f) {
+        (c as any)[t.dataset.f] = t.value;
+        if (t.dataset.f === "name") {
+          renderCases();
+          renderFundsTotal();
+        }
+      } else if (t.dataset.ff) {
+        const row = t.closest<HTMLElement>("[data-fund]")!;
+        const f = c.funds.find((x) => x.id === row.dataset.fund)!;
+        (f as any)[t.dataset.ff] = t.value;
+        renderFundsTotal();
+      }
+      persist();
+      later();
+    });
+
+    $("[data-plan]").addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      const c = current();
+      if (t.closest("[data-add-fund]")) {
+        c.funds.push({ id: uid(), item: "", amount: "" });
+        renderFunds();
+        document.querySelector<HTMLInputElement>(`[data-fund="${c.funds.at(-1)!.id}"] input`)?.focus();
+      } else if (t.closest("[data-del-fund]")) {
+        const id = t.closest<HTMLElement>("[data-fund]")!.dataset.fund;
+        c.funds = c.funds.filter((f) => f.id !== id);
+        renderFunds();
+      } else return;
+      persist();
+      later();
+    });
+
+    $("[data-cases]").addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-case]");
+      if (!b) return;
+      state.active = b.dataset.case!;
+      persist();
+      renderAll();
+    });
+
+    $("[data-add-case]").addEventListener("click", () => {
+      const c = blank(`Use case ${state.cases.length + 1}`);
+      state.cases.push(c);
+      state.active = c.id;
+      persist();
+      renderAll();
+      $<HTMLInputElement>('[data-f="name"]').select();
+    });
+
+    $("[data-dup-case]").addEventListener("click", () => {
+      const src = current();
+      const c: Case = { ...structuredClone(src), id: uid(), name: `${src.name} (copy)` };
+      c.funds.forEach((f) => (f.id = uid()));
+      state.cases.push(c);
+      state.active = c.id;
+      persist();
+      renderAll();
+    });
+
+    $("[data-del-case]").addEventListener("click", () => {
+      if (state.cases.length < 2) return;
+      if (!confirm(`Remove “${current().name}”? This can't be undone.`)) return;
+      state.cases = state.cases.filter((c) => c.id !== state.active);
+      state.active = state.cases[0].id;
+      persist();
+      renderAll();
+    });
+
+    $("[data-compare]").addEventListener("change", (e) => {
+      const t = e.target as HTMLSelectElement;
+      if (!t.dataset.score) return;
+      const [id, k] = t.dataset.score.split(":");
+      const c = state.cases.find((x) => x.id === id);
+      if (!c) return;
+      c.scores[k] = Number(t.value) || 0;
+      persist();
+      renderCompare();
+    });
+
+    // Pick up cashflow changes made in another tab.
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEYS.cashflow) {
+        renderFundsTotal();
+        renderCompare();
+        renderSheets();
+      }
+    });
+
+    wireBar({
+      key: KEYS.plan,
+      filename: "one-page-plan",
+      get: () => state,
+      set: (d) => {
+        if (d?.cases?.length) state = d;
+        renderAll();
+      },
+      reset: () => {
+        state = fresh();
+        renderAll();
+      },
+    });
+
+    wireSend(
+      () =>
+        state.cases
+          .map((c) => {
+            const lines = [
+              `== ${c.name} ==`,
+              c.oneLiner,
+              `01 How it works: ${c.how}`,
+              `02 Who: ${c.who}\nGap: ${c.need}\nEvidence: ${c.evidence}`,
+              `03 Why me: ${c.edge}\nWho I'd need: ${c.gaps}`,
+              `04 Needs ${rand(fundsTotal(c))}: ${c.funds.filter((f) => num(f.amount)).map((f) => `${f.item} ${rand(num(f.amount))}`).join("; ")}\nFrom: ${c.source}`,
+              `05 Model: ${c.model}\nReturn: ${c.roi}`,
+              `06 Has to be true: ${c.mustBeTrue}\nNo if: ${c.makesNo}`,
+              `Scores: ${CRITERIA.map(([k, l]) => `${l} ${c.scores[k] || "–"}`).join(", ")}`,
+            ];
+            return lines.join("\n");
+          })
+          .join("\n\n"),
+      () => state,
+    );
+
+    renderAll();
+  </script>
+</ToolkitLayout>
+
+<style is:global>
+  /* –– The printed page –– */
+  .sheet {
+    display: none; max-width: 920px; background: var(--color-paper);
+    border: 1px solid var(--color-rule); border-radius: var(--radius-lg);
+    padding: 40px; box-shadow: 0 1px 0 var(--color-rule);
+  }
+  .sheet.is-current { display: block; }
+  .sheet-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-gold); }
+  .sheet-title { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin-top: 10px; }
+  .sheet-line { font-family: var(--font-serif); font-style: italic; font-size: clamp(1.2rem, 1.8vw, 1.55rem); line-height: 1.3; color: var(--color-ink-soft); margin-top: 10px; max-width: 54ch; }
+  .sheet-head { padding-bottom: 20px; border-bottom: 2px solid var(--color-gold-bright); }
+  .sheet-grid { display: grid; gap: 20px 28px; margin-top: 22px; }
+  @media (min-width: 720px) { .sheet-grid { grid-template-columns: 1fr 1fr; } }
+  .sheet-grid section { min-width: 0; }
+  .sheet-grid h4 { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; margin-bottom: 6px; display: flex; gap: 8px; align-items: baseline; }
+  .sheet-grid h4 span { font-family: var(--font-serif); font-size: 18px; font-weight: 400; color: var(--color-gold); }
+  .sheet-grid p { font-size: 14px; line-height: 1.5; color: var(--color-ink-soft); }
+  .sheet-grid p + p { margin-top: 6px; }
+  .sheet-small { font-size: 13px !important; }
+  .sheet-empty { color: var(--color-rule-strong); font-style: italic; }
+  .sheet-test { grid-column: 1 / -1; background: var(--color-cream); border-radius: var(--radius-md); padding: 16px 18px; }
+  .sheet-funds { width: 100%; font-size: 13.5px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .sheet-funds td { padding: 3px 0; border-bottom: 1px solid var(--color-rule); }
+  .sheet-funds td:last-child { text-align: right; }
+  .sheet-total td { font-weight: 700; border-bottom: 0; border-top: 1.5px solid var(--color-ink); }
+  .sheet-nums { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px !important; font-size: 12.5px !important; }
+  .sheet-nums b { color: var(--color-ink); font-variant-numeric: tabular-nums; }
+  .sheet-foot { display: flex; justify-content: space-between; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--color-rule); font-size: 11px; color: var(--color-muted); letter-spacing: 0.06em; }
+
+  @media print {
+    @page { size: A4; }
+    [data-sheets] { padding: 0 !important; max-width: none !important; }
+    .sheet { display: block !important; border: 0; border-radius: 0; padding: 0; box-shadow: none; max-width: none; break-after: page; }
+    .sheet:last-child { break-after: auto; }
+    .sheet-grid { grid-template-columns: 1fr 1fr; gap: 12px 20px; margin-top: 14px; }
+    .sheet-grid p, .sheet-funds { font-size: 10px; }
+    .sheet-small, .sheet-nums { font-size: 9.5px !important; }
+    .sheet-title { font-size: 24px; }
+    .sheet-line { font-size: 14px; }
+    .sheet-grid h4 { font-size: 10.5px; }
+    .sheet-test { padding: 10px 12px; }
+  }
+</style>

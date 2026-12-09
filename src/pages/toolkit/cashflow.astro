@@ -1,0 +1,588 @@
+---
+import ToolkitLayout from "~/components/toolkit/ToolkitLayout.astro";
+
+/*
+ * Toolkit 02 – the 12-month cashflow.
+ *
+ * The same shape as the Airbnb Entrepreneurship Academy basic cashflow
+ * (income lines → gross profit and margin → overheads → net), but driver-based
+ * so a non-finance founder can build revenue streams without formulas: price ×
+ * how many, starting in a given month, growing from a first-month number to a
+ * month-12 number. Any stream can be switched to month-by-month.
+ *
+ * Each use case is its own scenario. The page publishes a small summary per
+ * scenario (keyed by name) to localStorage, which the one-page plan reads.
+ */
+---
+
+<ToolkitLayout
+  title="12-month cashflow"
+  eyebrow="02 · 12-month cashflow"
+  description="A 12-month cashflow per use case, built from revenue streams."
+  current="cashflow"
+  sendSubject="12-month cashflow"
+>
+  <Fragment slot="intro">
+    <h1 class="display-xl max-w-[18ch]">Twelve months, <span class="display-serif display-gold">in rand.</span></h1>
+    <p class="lead mt-8">
+      Build each use case from what it sells – a price and how many – and see what's left after costs, month by month. The question it answers is simple: how much do you need to put in before the space carries itself?
+    </p>
+    <p class="mt-5 text-[15px] text-[var(--color-ink-soft)] max-w-[62ch]">
+      Rough numbers are fine. A range is fine – put in the cautious one. Every box saves as you type, and the table at the bottom updates as you go.
+    </p>
+  </Fragment>
+
+  <section class="container-page pt-10 pb-16 tk-noprint">
+    <div class="grid gap-8 max-w-[1100px]" data-cf>
+
+      <div class="card card-cream grid gap-4">
+        <div>
+          <p class="tk-label">Use cases</p>
+          <p class="tk-tip mt-1">One scenario per use case. Name them the same as in the one-page plan and the numbers carry across.</p>
+        </div>
+        <div class="tk-switch" data-scen></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="tk-add" data-add-scen>+ Add a use case</button>
+          <button type="button" class="tk-btn tk-btn-quiet" data-dup-scen>Duplicate this one</button>
+          <button type="button" class="tk-btn tk-btn-quiet" data-del-scen>Remove this one</button>
+        </div>
+      </div>
+
+      <!-- 01 Setup -->
+      <div class="grid gap-5">
+        <div class="tk-head">
+          <span class="tk-num">01</span>
+          <div>
+            <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">The starting point.</h2>
+          </div>
+        </div>
+        <div class="card grid gap-5 md:grid-cols-3">
+          <label>Name of this use case
+            <input data-s="name" type="text" placeholder="e.g. Members' studio" />
+          </label>
+          <label>First month
+            <small>When the doors open, or when money starts going out.</small>
+            <input data-s="startMonth" type="month" />
+          </label>
+          <label>Cash in the bank on day one
+            <small>Set aside for this, before any funding below.</small>
+            <input data-s="opening" type="text" inputmode="numeric" placeholder="R" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 02 Revenue -->
+      <div class="grid gap-5">
+        <div class="tk-head">
+          <span class="tk-num">02</span>
+          <div>
+            <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">Revenue streams.</h2>
+            <p class="tk-guide">One line for each way the space earns. Price × how many a month. Most new things start slow, so give the first month and the twelfth – the months between fill in on a straight line.</p>
+            <p class="tk-tip mt-2"><strong>Direct cost</strong> is what each sale costs you to deliver, as a % of the price: booking-platform commission, card fees, consumables, a cleaner per booking, stock for a café.</p>
+          </div>
+        </div>
+        <div class="grid gap-3" data-streams></div>
+        <div><button type="button" class="tk-add" data-add="streams">+ Add a revenue stream</button></div>
+      </div>
+
+      <!-- 03 Overheads -->
+      <div class="grid gap-5">
+        <div class="tk-head">
+          <span class="tk-num">03</span>
+          <div>
+            <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">Monthly overheads.</h2>
+            <p class="tk-guide">What it costs to keep the doors open, whether anyone walks in or not. Leave a line at zero if it doesn't apply.</p>
+          </div>
+        </div>
+        <div class="card grid gap-2">
+          <div class="tk-colhead tk-grid-oh"><span>Cost</span><span>Per month</span><span>From month</span><span></span></div>
+          <div class="grid gap-2" data-overheads></div>
+          <div class="mt-2"><button type="button" class="tk-add" data-add="overheads">+ Add an overhead</button></div>
+        </div>
+      </div>
+
+      <!-- 04 Once-off and funding -->
+      <div class="grid gap-5">
+        <div class="tk-head">
+          <span class="tk-num">04</span>
+          <div>
+            <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">Once-off costs and money in.</h2>
+            <p class="tk-guide">Fit-out and equipment go out once. Funding is cash that comes in that isn't revenue – your own capital, a loan, an investor. Leave funding empty at first and the page tells you how much you need.</p>
+          </div>
+        </div>
+        <div class="grid gap-5 md:grid-cols-2">
+          <div class="card grid gap-2">
+            <p class="tk-label">Once-off costs</p>
+            <div class="tk-colhead tk-grid-oo"><span>What</span><span>Amount</span><span>Month</span><span></span></div>
+            <div class="grid gap-2" data-onceoff></div>
+            <div class="mt-2"><button type="button" class="tk-add" data-add="onceOff">+ Add a cost</button></div>
+          </div>
+          <div class="card grid gap-2">
+            <p class="tk-label">Funding in</p>
+            <div class="tk-colhead tk-grid-oo"><span>From</span><span>Amount</span><span>Month</span><span></span></div>
+            <div class="grid gap-2" data-funding></div>
+            <div class="mt-2"><button type="button" class="tk-add" data-add="funding">+ Add funding</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Results: prints -->
+  <section class="container-page pb-16">
+    <div class="grid gap-6 max-w-[1320px]">
+      <div class="tk-head tk-noprint">
+        <span class="tk-num">05</span>
+        <div>
+          <h2 class="display-l !text-[clamp(1.5rem,2.4vw,2.1rem)]">What it adds up to.</h2>
+        </div>
+      </div>
+      <div class="tk-printonly">
+        <p class="eyebrow">12-month cashflow · Carla le Roux · Coaching</p>
+        <h2 class="display-l !text-[22px] mt-2" data-print-title></h2>
+      </div>
+      <div class="tk-tiles" data-tiles></div>
+      <p class="tk-tip" data-verdict></p>
+      <div class="flex flex-wrap gap-2 tk-noprint">
+        <button type="button" class="tk-btn" data-csv>Download for Excel or Google Sheets</button>
+      </div>
+      <div class="tk-scroll"><table class="tk-table" data-table></table></div>
+
+      <div class="grid gap-3 pt-8 tk-compare">
+        <h2 class="heading-spaced">All use cases.</h2>
+        <div class="tk-scroll"><table class="tk-table" data-compare></table></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { KEYS, uid, esc, num, rand, pct, load, save, welcome, wireBar, wireSend, download } from "~/lib/toolkit";
+
+    type Stream = { id: string; name: string; unit: string; price: string; first: string; last: string; from: number; direct: string; manual: string[] | null };
+    type Line = { id: string; name: string; amount: string; month: number };
+    type Scen = { id: string; name: string; startMonth: string; opening: string; streams: Stream[]; overheads: Line[]; onceOff: Line[]; funding: Line[] };
+    type State = { active: string; scenarios: Scen[]; summaries?: Record<string, unknown> };
+
+    const M = 12;
+    const range = [...Array(M).keys()];
+
+    const nextMonth = () => {
+      const d = new Date();
+      d.setMonth(d.getMonth() + 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    };
+
+    const line = (name = "", amount = "", month = 1): Line => ({ id: uid(), name, amount, month });
+    const stream = (name = ""): Stream => ({ id: uid(), name, unit: "", price: "", first: "", last: "", from: 1, direct: "", manual: null });
+
+    const blank = (name = "Use case 1"): Scen => ({
+      id: uid(),
+      name,
+      startMonth: nextMonth(),
+      opening: "",
+      streams: [stream("Revenue stream 1")],
+      overheads: [
+        "Bond repayment or rent",
+        "Rates, taxes and levies",
+        "Electricity and water",
+        "Insurance",
+        "Salaries and wages",
+        "Cleaning and maintenance",
+        "Marketing",
+        "Internet, software and bookkeeping",
+      ].map((n) => line(n)),
+      onceOff: [line("Fit-out and building work"), line("Furniture and equipment")],
+      funding: [],
+    });
+
+    const fresh = (): State => {
+      const s = blank();
+      return { active: s.id, scenarios: [s] };
+    };
+
+    let state: State = fresh();
+    const saved = load<State>(KEYS.cashflow);
+    if (saved?.data?.scenarios?.length) {
+      state = saved.data;
+      welcome(saved.savedAt);
+    }
+
+    const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+    const cur = () => state.scenarios.find((s) => s.id === state.active) ?? state.scenarios[0];
+
+    const monthNames = (s: Scen) => {
+      const [y, m] = (s.startMonth || nextMonth()).split("-").map(Number);
+      return range.map((i) => new Date(y, m - 1 + i, 1).toLocaleDateString("en-ZA", { month: "short", year: "2-digit" }));
+    };
+
+    // –– The model ––
+    const rampUnits = (st: Stream) =>
+      range.map((i) => {
+        const m = i + 1;
+        if (m < st.from) return 0;
+        const a = num(st.first);
+        const b = st.last.trim() === "" ? a : num(st.last);
+        const span = M - st.from;
+        return span <= 0 ? a : a + ((b - a) * (m - st.from)) / span;
+      });
+    const units = (st: Stream) => (st.manual ? st.manual.map(num) : rampUnits(st));
+
+    function compute(s: Scen) {
+      const streams = s.streams.map((st) => {
+        const u = units(st);
+        const rev = u.map((x) => x * num(st.price));
+        const direct = rev.map((r) => (r * num(st.direct)) / 100);
+        return { st, u, rev, direct };
+      });
+      const sum = (rows: number[][]) => range.map((i) => rows.reduce((a, r) => a + r[i], 0));
+      const revenue = sum(streams.map((x) => x.rev));
+      const direct = sum(streams.map((x) => x.direct));
+      const gross = range.map((i) => revenue[i] - direct[i]);
+      const overheads = s.overheads.map((o) => ({ o, v: range.map((i) => (i + 1 >= (o.month || 1) ? num(o.amount) : 0)) }));
+      const ohTotal = sum(overheads.map((x) => x.v));
+      const operating = range.map((i) => gross[i] - ohTotal[i]);
+      const at = (ls: Line[]) => ls.map((l) => ({ l, v: range.map((i) => (i + 1 === (l.month || 1) ? num(l.amount) : 0)) }));
+      const onceOff = at(s.onceOff);
+      const funding = at(s.funding);
+      const ooTotal = sum(onceOff.map((x) => x.v));
+      const fundTotal = sum(funding.map((x) => x.v));
+      const netFlow = range.map((i) => operating[i] - ooTotal[i] + fundTotal[i]);
+      const opening = num(s.opening);
+      const closing: number[] = [];
+      const openings: number[] = [];
+      let bal = opening, noFund = opening, low = Infinity;
+      range.forEach((i) => {
+        openings.push(bal);
+        bal += netFlow[i];
+        closing.push(bal);
+        noFund += operating[i] - ooTotal[i];
+        low = Math.min(low, noFund);
+      });
+      const cashNeeded = Math.max(0, -low);
+      const lowest = Math.min(...closing);
+      const lowestAt = closing.indexOf(lowest);
+      let be = -1;
+      for (let i = 0; i < M; i++) if (operating.slice(i).every((x) => x >= 0) && revenue[i] > 0) { be = i; break; }
+      const tot = (a: number[]) => a.reduce((x, y) => x + y, 0);
+      return {
+        streams, revenue, direct, gross, overheads, ohTotal, operating, onceOff, funding, ooTotal, fundTotal, netFlow, openings, closing,
+        t: {
+          revenue: tot(revenue), gross: tot(gross), operating: tot(operating), onceOff: tot(ooTotal), funding: tot(fundTotal),
+          margin: tot(revenue) ? (tot(gross) / tot(revenue)) * 100 : NaN,
+          cashNeeded, lowest, lowestAt, be, month12: operating[M - 1],
+        },
+      };
+    }
+
+    const beText = (s: Scen, be: number) => (be < 0 ? "Doesn't break even within 12 months" : `Breaks even in ${monthNames(s)[be]} (month ${be + 1})`);
+
+    // –– Rendering ––
+    const monthSelect = (val: number, label: string, attr: string, s: Scen) =>
+      `<select aria-label="${label}" ${attr}>${monthNames(s).map((n, i) => `<option value="${i + 1}" ${val === i + 1 ? "selected" : ""}>${i + 1} · ${n}</option>`).join("")}</select>`;
+
+    function renderScen() {
+      $("[data-scen]").innerHTML = state.scenarios
+        .map((s) => `<button type="button" class="tk-chip" data-pick="${s.id}" aria-pressed="${s.id === state.active}">${esc(s.name || "Untitled")}</button>`)
+        .join("");
+      ($("[data-del-scen]") as HTMLButtonElement).hidden = state.scenarios.length < 2;
+    }
+
+    function renderInputs() {
+      const s = cur();
+      document.querySelectorAll<HTMLInputElement>("[data-s]").forEach((el) => (el.value = (s as any)[el.dataset.s!] ?? ""));
+      renderStreams();
+      renderLines("overheads", "[data-overheads]", "Per month");
+      renderLines("onceOff", "[data-onceoff]", "Amount");
+      renderLines("funding", "[data-funding]", "Amount");
+    }
+
+    function renderStreams() {
+      const s = cur();
+      const names = monthNames(s);
+      $("[data-streams]").innerHTML = s.streams
+        .map((st, idx) => {
+          const u = units(st);
+          return `<div class="card tk-stream" data-row="${st.id}" data-list="streams">
+            <div class="flex items-start gap-3">
+              <label class="flex-1">Stream ${idx + 1}
+                <input data-k="name" type="text" value="${esc(st.name)}" placeholder="e.g. Hot desks, studio hire, events, café" />
+              </label>
+              <button type="button" class="tk-x mt-6" data-del aria-label="Remove this stream">×</button>
+            </div>
+            <div class="tk-row tk-stream-grid mt-4">
+              <label>Sold per<small>The unit</small><input data-k="unit" type="text" value="${esc(st.unit)}" placeholder="desk / month" /></label>
+              <label>Price<small>Rand, excl. VAT</small><input data-k="price" type="text" inputmode="decimal" value="${esc(st.price)}" placeholder="R" /></label>
+              ${st.manual ? "" : `
+              <label>How many, first month<small>From its start month</small><input data-k="first" type="text" inputmode="decimal" value="${esc(st.first)}" placeholder="0" /></label>
+              <label>How many, month 12<small>Where you expect to land</small><input data-k="last" type="text" inputmode="decimal" value="${esc(st.last)}" placeholder="0" /></label>`}
+              <label>Starts in<small>Month</small>${monthSelect(st.from, "Starts in month", 'data-k="from"', s)}</label>
+              <label>Direct cost<small>% of price</small><input data-k="direct" type="text" inputmode="decimal" value="${esc(st.direct)}" placeholder="0" /></label>
+            </div>
+            ${st.manual ? `<div class="tk-row tk-months mt-4">${names.map((n, i) => `<label>${n}<input data-m="${i}" type="text" inputmode="decimal" value="${esc(st.manual![i])}" placeholder="0" /></label>`).join("")}</div>` : ""}
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
+              <p class="tk-tip" data-stream-sum>${streamSum(st, u)}</p>
+              <button type="button" class="tk-btn tk-btn-quiet" data-manual>${st.manual ? "Back to first and last month" : "Set month by month"}</button>
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    const streamSum = (st: Stream, u: number[]) => {
+      const total = u.reduce((a, b) => a + b, 0) * num(st.price);
+      const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString("en-ZA");
+      return `${fmt(u.reduce((a, b) => a + b, 0))} ${esc(st.unit || "sales")} over 12 months → <strong>${rand(total)}</strong> revenue`;
+    };
+
+    function renderLines(list: "overheads" | "onceOff" | "funding", sel: string, amountLabel: string) {
+      const s = cur();
+      const cls = list === "overheads" ? "tk-grid-oh" : "tk-grid-oo";
+      const monthLabel = list === "overheads" ? "From month" : "Month";
+      $(sel).innerHTML = s[list]
+        .map(
+          (l) => `<div class="tk-row ${cls}" data-row="${l.id}" data-list="${list}">
+            <input aria-label="Name" data-k="name" type="text" value="${esc(l.name)}" placeholder="${list === "funding" ? "e.g. Own capital" : "Name"}" />
+            <input aria-label="${amountLabel}" data-k="amount" type="text" inputmode="numeric" value="${esc(l.amount)}" placeholder="R" />
+            ${monthSelect(l.month || 1, monthLabel, 'data-k="month"', s)}
+            <button type="button" class="tk-x" data-del aria-label="Remove line">×</button>
+          </div>`,
+        )
+        .join("");
+    }
+
+    function renderResults() {
+      const s = cur();
+      const r = compute(s);
+      const names = monthNames(s);
+      const cls = (n: number) => (n < 0 ? "tk-neg" : "");
+      const cells = (a: number[], total = true) =>
+        a.map((v) => `<td class="${cls(v)}">${v ? rand(v) : "–"}</td>`).join("") +
+        (total ? `<td class="${cls(a.reduce((x, y) => x + y, 0))}">${rand(a.reduce((x, y) => x + y, 0))}</td>` : `<td></td>`);
+
+      $("[data-print-title]").textContent = s.name || "Untitled";
+
+      $("[data-tiles]").innerHTML = [
+        [rand(r.t.revenue), "Revenue, 12 months", ""],
+        [pct(r.t.margin), "Gross margin", "After direct costs"],
+        [rand(r.t.operating), "Operating profit", "12 months, before once-off costs"],
+        [rand(r.t.month12), "Profit in month 12", "What a settled month looks like"],
+        [rand(r.t.cashNeeded), "Cash you need to put in", "To never go below zero"],
+      ]
+        .map(([v, l, n]) => `<div class="tk-tile"><div class="tk-tile-v ${v.startsWith("–") ? "tk-neg" : ""}">${v}</div><div class="tk-tile-l">${l}</div>${n ? `<div class="tk-tile-note">${n}</div>` : ""}</div>`)
+        .join("");
+
+      const funded = r.t.funding + num(s.opening);
+      $("[data-verdict]").innerHTML = r.t.revenue
+        ? `${beText(s, r.t.be)}. ` +
+          (r.t.funding
+            ? r.t.lowest < 0
+              ? `With the funding you've entered, the bank goes to <strong class="tk-neg">${rand(r.t.lowest)}</strong> in ${names[r.t.lowestAt]} – you're <strong>${rand(-r.t.lowest)}</strong> short.`
+              : `With the funding you've entered, the lowest the bank gets is <strong>${rand(r.t.lowest)}</strong>, in ${names[r.t.lowestAt]}.`
+            : r.t.cashNeeded
+              ? `Without funding, you need <strong>${rand(r.t.cashNeeded)}</strong>${funded ? " more than the cash on day one" : ""} to get through the leanest month. Add it under Funding in.`
+              : `It never needs more than the cash you start with.`)
+        : "Add a price and how many to a revenue stream to see the numbers.";
+
+      const rows: string[] = [];
+      rows.push(`<thead><tr><th>Rand</th>${names.map((n) => `<th>${n}</th>`).join("")}<th>Total</th></tr></thead><tbody>`);
+      rows.push(`<tr class="tk-group"><td colspan="${M + 2}">Revenue</td></tr>`);
+      r.streams.forEach((x) => rows.push(`<tr><td class="tk-ind">${esc(x.st.name || "Untitled stream")}</td>${cells(x.rev)}</tr>`));
+      rows.push(`<tr class="tk-sub"><td>Total revenue</td>${cells(r.revenue)}</tr>`);
+      rows.push(`<tr><td class="tk-ind">Direct costs</td>${cells(r.direct.map((v) => -v))}</tr>`);
+      rows.push(`<tr class="tk-sub"><td>Gross profit</td>${cells(r.gross)}</tr>`);
+      rows.push(`<tr><td class="tk-ind">Gross margin</td>${range.map((i) => `<td>${r.revenue[i] ? pct((r.gross[i] / r.revenue[i]) * 100) : "–"}</td>`).join("")}<td>${pct(r.t.margin)}</td></tr>`);
+      rows.push(`<tr class="tk-group"><td colspan="${M + 2}">Overheads</td></tr>`);
+      r.overheads.filter((x) => x.v.some(Boolean)).forEach((x) => rows.push(`<tr><td class="tk-ind">${esc(x.o.name || "Overhead")}</td>${cells(x.v.map((v) => -v))}</tr>`));
+      rows.push(`<tr class="tk-sub"><td>Total overheads</td>${cells(r.ohTotal.map((v) => -v))}</tr>`);
+      rows.push(`<tr class="tk-key"><td>Operating profit</td>${cells(r.operating)}</tr>`);
+      if (r.onceOff.some((x) => x.v.some(Boolean)) || r.funding.some((x) => x.v.some(Boolean))) {
+        rows.push(`<tr class="tk-group"><td colspan="${M + 2}">Once-off and funding</td></tr>`);
+        r.onceOff.filter((x) => x.v.some(Boolean)).forEach((x) => rows.push(`<tr><td class="tk-ind">${esc(x.l.name || "Once-off cost")}</td>${cells(x.v.map((v) => -v))}</tr>`));
+        r.funding.filter((x) => x.v.some(Boolean)).forEach((x) => rows.push(`<tr><td class="tk-ind">${esc(x.l.name || "Funding")}</td>${cells(x.v)}</tr>`));
+      }
+      rows.push(`<tr class="tk-sub"><td>Net cash flow</td>${cells(r.netFlow)}</tr>`);
+      rows.push(`<tr class="tk-group"><td colspan="${M + 2}">Bank</td></tr>`);
+      rows.push(`<tr><td class="tk-ind">Opening balance</td>${r.openings.map((v) => `<td class="${cls(v)}">${rand(v)}</td>`).join("")}<td></td></tr>`);
+      rows.push(`<tr class="tk-key"><td>Closing balance</td>${r.closing.map((v) => `<td class="${cls(v)}">${rand(v)}</td>`).join("")}<td class="${cls(r.closing[M - 1])}">${rand(r.closing[M - 1])}</td></tr>`);
+      rows.push(`</tbody>`);
+      $("[data-table]").innerHTML = rows.join("");
+
+      // Per-stream one-liners, without re-rendering the inputs under the cursor.
+      s.streams.forEach((st) => {
+        const el = document.querySelector(`[data-row="${st.id}"] [data-stream-sum]`);
+        if (el) el.innerHTML = streamSum(st, units(st));
+      });
+
+      renderCompare();
+    }
+
+    function renderCompare() {
+      const all = state.scenarios.map((s) => ({ s, r: compute(s) }));
+      state.summaries = Object.fromEntries(
+        all.map(({ s, r }) => [s.name.trim().toLowerCase(), { revenue: r.t.revenue, net: r.t.operating, cashNeeded: r.t.cashNeeded, breakEven: beText(s, r.t.be) }]),
+      );
+      $("[data-compare]").innerHTML =
+        `<thead><tr><th>Use case</th><th>Revenue</th><th>Gross margin</th><th>Operating profit</th><th>Month 12 profit</th><th>Once-off costs</th><th>Cash needed</th><th>Break-even</th></tr></thead><tbody>` +
+        all
+          .map(
+            ({ s, r }) => `<tr${s.id === state.active ? ' class="tk-key"' : ""}><td>${esc(s.name || "Untitled")}</td><td>${rand(r.t.revenue)}</td><td>${pct(r.t.margin)}</td>
+              <td class="${r.t.operating < 0 ? "tk-neg" : ""}">${rand(r.t.operating)}</td><td class="${r.t.month12 < 0 ? "tk-neg" : ""}">${rand(r.t.month12)}</td>
+              <td>${rand(r.t.onceOff)}</td><td>${rand(r.t.cashNeeded)}</td><td>${r.t.be < 0 ? "Not in 12 months" : monthNames(s)[r.t.be]}</td></tr>`,
+          )
+          .join("") +
+        `</tbody>`;
+    }
+
+    const persist = () => save(KEYS.cashflow, state);
+
+    function renderAll() {
+      renderScen();
+      renderInputs();
+      renderResults();
+    }
+
+    // –– Events ––
+    const root = $("[data-cf]");
+
+    root.addEventListener("input", (e) => {
+      const t = e.target as HTMLInputElement;
+      const s = cur();
+      if (t.dataset.s) {
+        (s as any)[t.dataset.s] = t.value;
+        if (t.dataset.s === "name") renderScen();
+        if (t.dataset.s === "startMonth") renderInputs();
+      } else {
+        const rowEl = t.closest<HTMLElement>("[data-row]");
+        if (!rowEl) return;
+        const list = (s as any)[rowEl.dataset.list!] as any[];
+        const item = list.find((x) => x.id === rowEl.dataset.row);
+        if (!item) return;
+        if (t.dataset.m !== undefined) item.manual[Number(t.dataset.m)] = t.value;
+        else if (t.dataset.k) item[t.dataset.k] = t.dataset.k === "from" || t.dataset.k === "month" ? Number(t.value) : t.value;
+      }
+      renderResults();
+      persist();
+    });
+    root.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      const s = cur();
+      const add = t.closest<HTMLElement>("[data-add]");
+      const pick = t.closest<HTMLElement>("[data-pick]");
+      if (add) {
+        const list = add.dataset.add as "streams" | "overheads" | "onceOff" | "funding";
+        if (list === "streams") s.streams.push(stream(`Revenue stream ${s.streams.length + 1}`));
+        else s[list].push(line(list === "funding" && !s.funding.length ? "Own capital" : ""));
+        renderInputs();
+        const last = (s as any)[list].at(-1);
+        document.querySelector<HTMLInputElement>(`[data-row="${last.id}"] input`)?.select();
+      } else if (t.closest("[data-del]")) {
+        const rowEl = t.closest<HTMLElement>("[data-row]")!;
+        const list = rowEl.dataset.list as keyof Scen;
+        (s as any)[list] = ((s as any)[list] as any[]).filter((x) => x.id !== rowEl.dataset.row);
+        renderInputs();
+      } else if (t.closest("[data-manual]")) {
+        const st = s.streams.find((x) => x.id === t.closest<HTMLElement>("[data-row]")!.dataset.row)!;
+        st.manual = st.manual ? null : rampUnits(st).map((v) => String(Math.round(v * 10) / 10));
+        renderStreams();
+      } else if (pick) {
+        state.active = pick.dataset.pick!;
+        renderAll();
+      } else if (t.closest("[data-add-scen]")) {
+        const n = blank(`Use case ${state.scenarios.length + 1}`);
+        state.scenarios.push(n);
+        state.active = n.id;
+        renderAll();
+        $<HTMLInputElement>('[data-s="name"]').select();
+      } else if (t.closest("[data-dup-scen]")) {
+        const c: Scen = { ...structuredClone(s), id: uid(), name: `${s.name} (copy)` };
+        (["streams", "overheads", "onceOff", "funding"] as const).forEach((k) => (c[k] as any[]).forEach((x) => (x.id = uid())));
+        state.scenarios.push(c);
+        state.active = c.id;
+        renderAll();
+      } else if (t.closest("[data-del-scen]")) {
+        if (state.scenarios.length < 2 || !confirm(`Remove “${s.name}”? This can't be undone.`)) return;
+        state.scenarios = state.scenarios.filter((x) => x.id !== s.id);
+        state.active = state.scenarios[0].id;
+        renderAll();
+      } else return;
+      renderResults();
+      persist();
+    });
+
+    $("[data-csv]").addEventListener("click", () => {
+      const s = cur();
+      const table = $("[data-table]") as HTMLTableElement;
+      const csv = [...table.rows]
+        .map((tr) =>
+          [...tr.cells]
+            .map((c) => {
+              const v = c.textContent!.trim().replace(/^–$/, "").replace(/ /g, " ");
+              const n = v.match(/^(–?)R([\d\s ,]+)$/);
+              const out = n ? `${n[1] ? "-" : ""}${n[2].replace(/[\s ,]/g, "")}` : v;
+              return /[",\n]/.test(out) ? `"${out.replace(/"/g, '""')}"` : out;
+            })
+            .join(","),
+        )
+        .join("\n");
+      download(`cashflow-${(s.name || "use-case").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`, csv, "text/csv");
+    });
+
+    wireBar({
+      key: KEYS.cashflow,
+      filename: "12-month-cashflow",
+      get: () => state,
+      set: (d) => {
+        if (d?.scenarios?.length) state = d;
+        renderAll();
+      },
+      reset: () => {
+        state = fresh();
+        renderAll();
+        persist();
+      },
+    });
+
+    wireSend(
+      () =>
+        state.scenarios
+          .map((s) => {
+            const r = compute(s);
+            return [
+              `== ${s.name} (from ${monthNames(s)[0]}) ==`,
+              `Revenue ${rand(r.t.revenue)} · Gross margin ${pct(r.t.margin)} · Operating profit ${rand(r.t.operating)} · Month 12 ${rand(r.t.month12)}`,
+              `Once-off ${rand(r.t.onceOff)} · Cash needed ${rand(r.t.cashNeeded)} · ${beText(s, r.t.be)}`,
+              `Streams: ${s.streams.map((st) => `${st.name} @ ${rand(num(st.price))}/${st.unit || "unit"}`).join("; ")}`,
+            ].join("\n");
+          })
+          .join("\n\n"),
+      () => state,
+    );
+
+    renderAll();
+    persist();
+  </script>
+</ToolkitLayout>
+
+<style is:global>
+  .tk-stream { padding: 24px; }
+  .tk-stream-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 900px) { .tk-stream-grid { grid-template-columns: 1.3fr 1fr 1fr 1fr 1.2fr 0.8fr; } }
+  .tk-months { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (min-width: 700px) { .tk-months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .tk-months { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+  .tk-months label { font-size: 11.5px; font-weight: 600; color: var(--color-muted); }
+  .tk-grid-oh, .tk-grid-oo { display: grid; gap: 8px; align-items: center; }
+  .tk-grid-oh { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.2fr) 34px; }
+  .tk-grid-oo { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1.2fr) 34px; }
+  .tk-grid-oh input, .tk-grid-oh select, .tk-grid-oo input, .tk-grid-oo select { margin-top: 0 !important; }
+  .tk-colhead { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
+  @media print {
+    .tk-compare { break-before: page; }
+    .tk .tk-tiles { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .tk .tk-tile { padding: 8px 10px; }
+    .tk .tk-tile-note { display: none; }
+    .tk-tile-v { font-size: 15px; }
+    @page { size: A4 landscape; margin: 10mm; }
+    .tk-table { font-size: 9.5px; }
+  }
+</style>
