@@ -51,6 +51,7 @@ const fundamentals = [
   description="Five questions, one page per use case."
   current="plan"
   sendSubject="One-page plan"
+  exports={["pdf"]}
 >
   <Fragment slot="intro">
     <h1 class="display-xl max-w-[18ch]">One page. <span class="display-serif display-gold">Five questions.</span></h1>
@@ -192,7 +193,7 @@ const fundamentals = [
 
       <div class="card grid gap-3">
         <h2 class="heading-spaced">Your page.</h2>
-        <p class="tk-guide !mt-0">This is what prints – one A4 page for each use case. Use <em>Print or save as PDF</em> at the top to send it or take it to a meeting.</p>
+        <p class="tk-guide !mt-0">This is your PDF – one A4 page for each use case. Use <em>Download PDF</em> at the top to send it or take it to a meeting.</p>
       </div>
     </div>
   </section>
@@ -202,6 +203,7 @@ const fundamentals = [
 
   <script>
     import { KEYS, uid, esc, num, rand, load, save, welcome, wireBar, wireSend, debounce } from "~/lib/toolkit";
+    import { downloadPdf, today } from "~/lib/toolkit-pdf";
 
     type Fund = { id: string; item: string; amount: string };
     type Case = {
@@ -457,6 +459,13 @@ const fundamentals = [
     wireBar({
       key: KEYS.plan,
       filename: "one-page-plan",
+      exports: {
+        pdf: () => {
+          renderSheets();
+          const sheets = [...document.querySelectorAll<HTMLElement>("[data-sheets] .sheet")];
+          return downloadPdf(`one-page-plan-${today()}.pdf`, sheets.map((s) => [s]));
+        },
+      },
       get: () => state,
       set: (d) => {
         if (d?.cases?.length) state = d;
@@ -522,6 +531,16 @@ const fundamentals = [
   .sheet-nums { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px !important; font-size: 12.5px !important; }
   .sheet-nums b { color: var(--color-ink); font-variant-numeric: tabular-nums; }
   .sheet-foot { display: flex; justify-content: space-between; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--color-rule); font-size: 11px; color: var(--color-muted); letter-spacing: 0.06em; }
+
+  /* The PDF download uses the same page as print. */
+  .tk-pdf .sheet { display: block; border: 0; border-radius: 0; padding: 0; box-shadow: none; max-width: none; }
+  .tk-pdf .sheet-grid { grid-template-columns: 1fr 1fr; gap: 12px 20px; margin-top: 14px; }
+  .tk-pdf .sheet-grid p, .tk-pdf .sheet-funds { font-size: 10px; }
+  .tk-pdf .sheet-small, .tk-pdf .sheet-nums { font-size: 9.5px !important; }
+  .tk-pdf .sheet-title { font-size: 24px; }
+  .tk-pdf .sheet-line { font-size: 14px; }
+  .tk-pdf .sheet-grid h4 { font-size: 10.5px; }
+  .tk-pdf .sheet-test { padding: 10px 12px; }
 
   @media print {
     @page { size: A4; }

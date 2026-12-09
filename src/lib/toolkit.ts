@@ -2,7 +2,9 @@
  * Shared plumbing for the client toolkit (/toolkit/*).
  *
  * Every tool keeps its whole state in one localStorage key, saves on every
- * keystroke, and can be downloaded as a file and loaded back in. Nothing
+ * keystroke, can be backed up to a file and opened again, and downloads in a
+ * format people can use: Excel for the cashflow and the OKRs (numbers you keep
+ * updating), PDF for the plan and the OKRs (a page to share). Nothing
  * leaves the browser until the client presses "Send to Carla". That keeps
  * client numbers out of this (public) repo and off any server we run.
  */
@@ -46,7 +48,7 @@ export function status(text: string) {
 /**
  * Ask the browser to keep this site's storage even when the disk fills up, so
  * a client's entries aren't silently cleared. Browsers may say no (Safari
- * still clears storage for sites not visited in 7 days); the Download button
+ * still clears storage for sites not visited in 7 days); the backup file
  * stays the backstop for that.
  */
 let askedToPersist = false;
@@ -63,7 +65,7 @@ export function save(key: string, data: unknown) {
     localStorage.setItem(key, JSON.stringify({ savedAt, data }));
     status(`Saved in this browser, ${stamp(savedAt)}.`);
   } catch {
-    status("This browser isn't saving. Download a copy before you close the tab.");
+    status("This browser isn't saving. Back up to a file before you close the tab.");
   }
 }
 
@@ -80,13 +82,15 @@ export function download(filename: string, body: string, type = "application/jso
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Wires the Download / Load / Print / Start over buttons in ToolkitBar. */
+/** Wires the Download / Back up / Open / Start over buttons in the toolkit bar. */
 export function wireBar(opts: {
   key: string;
   filename: string;
   get: () => unknown;
   set: (data: any) => void;
   reset: () => void;
+  /** Build and download the files the page offers. */
+  exports?: { excel?: () => Promise<void>; pdf?: () => Promise<void> };
 }) {
   const bar = document.querySelector<HTMLElement>("[data-tk-bar]");
   if (!bar) return;
@@ -109,9 +113,28 @@ export function wireBar(opts: {
     }
     file.value = "";
   });
-  bar.querySelector("[data-tk-print]")?.addEventListener("click", () => window.print());
+  // Any button marked data-tk-export (the bar's, or one further down the page) downloads the file.
+  document.querySelectorAll<HTMLButtonElement>("[data-tk-export]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      const run = opts.exports?.[btn.dataset.tkExport as "excel" | "pdf"];
+      if (!run || btn.disabled) return;
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Preparing…";
+      try {
+        await run();
+        status("Downloaded. Check your downloads folder.");
+      } catch (err) {
+        console.error(err);
+        status("That download didn't work. Try again, or send it to Carla instead.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    }),
+  );
   bar.querySelector("[data-tk-reset]")?.addEventListener("click", () => {
-    if (!confirm("Clear everything on this page and start again? Download a copy first if you want to keep it.")) return;
+    if (!confirm("Clear everything on this page and start again? Back up to a file first if you want to keep it.")) return;
     try { localStorage.removeItem(opts.key); } catch {}
     opts.reset();
     status("Cleared. Starting fresh.");
